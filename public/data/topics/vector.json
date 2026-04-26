@@ -1,0 +1,293 @@
+{
+  "id": "vector",
+  "title": "Vector (STL)",
+  "lecture": "Vector.pdf",
+  "quiz": "CS1021C Quiz 20 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "terminology",
+      "question": "What is the C++ Standard Template Library (STL)?",
+      "code": null,
+      "options": {
+        "A": "A compiler extension that makes C++ programs run faster.",
+        "B": "A library containing templates for frequently used data structures and algorithms.",
+        "C": "A set of macros for simplifying input/output operations.",
+        "D": "A collection of hardware-specific routines for embedded systems."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture / Quiz 20 Q1: the Standard Template Library (STL) is a library containing templates for frequently used data structures (containers) and algorithms.",
+        "A": "Wrong: the STL is about reusable data structures/algorithms, not compiler optimization.",
+        "C": "Wrong: I/O macros are a separate concern — the STL provides containers like vector and set.",
+        "D": "Wrong: the STL is a cross-platform standard library, not hardware-specific."
+      }
+    },
+    {
+      "id": 2,
+      "type": "terminology",
+      "question": "What is a class template in C++?",
+      "code": "vector<int> vect;\nvector<double> salaries(10);",
+      "options": {
+        "A": "A class that can only be instantiated once.",
+        "B": "A single class structure that can work with many different data types; type information is supplied when an object is created.",
+        "C": "A class whose all members are public by default.",
+        "D": "A class that inherits from the STL base class."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 20 Q1: a class template is a single class structure that works with many data types. When an object is created (e.g., vector<int> or vector<double>), type information is supplied to define the data member types.",
+        "A": "Wrong: class templates can be instantiated with many different types — not limited to one.",
+        "C": "Wrong: access level is unrelated to being a template.",
+        "D": "Wrong: STL containers do not all inherit from a common base class."
+      }
+    },
+    {
+      "id": 3,
+      "type": "terminology",
+      "question": "What is the difference between a container and an iterator in the STL?",
+      "code": null,
+      "options": {
+        "A": "A container is an algorithm; an iterator is a data structure.",
+        "B": "A container stores and organizes data; an iterator is like a pointer for accessing elements in a container.",
+        "C": "A container is like a pointer; an iterator stores the data.",
+        "D": "They are synonyms — both refer to STL data structures."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture / Quiz 20 Q2: containers are classes that store data and impose organization; iterators are like pointers — mechanisms for accessing individual elements in a container.",
+        "A": "Wrong: Cheng inversion — containers hold data, algorithms operate on them.",
+        "C": "Wrong: classic role swap — the container holds data and the iterator traverses it.",
+        "D": "Wrong: they are distinct concepts with very different roles."
+      }
+    },
+    {
+      "id": 4,
+      "type": "terminology",
+      "question": "Which of the following is a sequence container in the STL?",
+      "code": null,
+      "options": {
+        "A": "set",
+        "B": "map",
+        "C": "vector",
+        "D": "multimap"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: sequence containers organize data sequentially (like an array) and include vector, deque, and list. Associative containers use keys and include set, multiset, map, and multimap.",
+        "A": "Wrong: set is an associative container, not a sequence container.",
+        "B": "Wrong: map is an associative container.",
+        "D": "Wrong: multimap is an associative container."
+      }
+    },
+    {
+      "id": 5,
+      "type": "concept",
+      "question": "What is the difference between `size()` and `capacity()` for a vector?",
+      "code": "// After push_back calls:\n// size: 5  capacity: 8",
+      "options": {
+        "A": "size() is the allocated memory; capacity() is the number of elements stored.",
+        "B": "size() is the number of elements actually stored; capacity() is the size of memory already claimed.",
+        "C": "They return the same value at all times.",
+        "D": "size() includes null terminators; capacity() does not."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 20 Q3: capacity is the size of memory already claimed for the vector; size is the actual number of elements currently in it. Capacity is always ≥ size.",
+        "A": "Wrong: Cheng inversion — size and capacity roles are swapped.",
+        "C": "Wrong: capacity is often larger than size (pre-allocated buffer), especially after push_back doublings.",
+        "D": "Wrong: vectors do not store null terminators — that is a C-string concept."
+      }
+    },
+    {
+      "id": 6,
+      "type": "concept",
+      "question": "How does the capacity of a vector grow when it runs out of space?",
+      "code": "// Output from CS16A.cpp:\n// 1 1, 2 2, 3 4, 4 4, 5 8, ..., 9 16, ..., 17 32",
+      "options": {
+        "A": "It grows by exactly 1 each time an element is added.",
+        "B": "It grows by a fixed amount of 10 each time it is exceeded.",
+        "C": "It may double when the current capacity is used up.",
+        "D": "It never grows — you must declare the final size upfront."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 20 Q4 / Lecture (CS16A.cpp output): the capacity sequence is 1,2,4,8,16,32,64... — it doubles each time the vector fills up. This amortizes the cost of reallocation.",
+        "A": "Wrong: +1 growth would be too slow and cause O(n²) copy operations.",
+        "B": "Wrong: fixed +10 growth is not how STL vector works.",
+        "D": "Wrong: one of vector's key advantages over raw arrays is dynamic resizing."
+      }
+    },
+    {
+      "id": 7,
+      "type": "code-trace",
+      "question": "Which of the following is a bounds error for a vector?",
+      "code": "vector<double> salaries(10);\nvector<double> empty;",
+      "options": {
+        "A": "salaries[9] = 50000.0;",
+        "B": "salaries[0] = 35000.0;",
+        "C": "cout << salaries[10];",
+        "D": "for (int i=0; i < salaries.size(); i++) cout << salaries[i];"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (Bounds Errors slide): vector<double> salaries(10) creates indices 0–9. Accessing salaries[10] is one past the end — a bounds error. The loop with i < salaries.size() is the safe pattern.",
+        "A": "Wrong: salaries[9] is the last valid index for a size-10 vector.",
+        "B": "Wrong: salaries[0] is the first valid index.",
+        "D": "Wrong: iterating with i < salaries.size() is the correct, safe pattern."
+      }
+    },
+    {
+      "id": 8,
+      "type": "code-trace",
+      "question": "What happens when you call `salaries[0] = 35000;` on a default-constructed empty vector?",
+      "code": "vector<double> salaries;\nsalaries[0] = 35000;  // ???",
+      "options": {
+        "A": "The vector automatically resizes to hold one element.",
+        "B": "It is a bounds error — the vector has size 0 and index 0 does not exist.",
+        "C": "It stores 35000 in the first slot and sets size to 1.",
+        "D": "It calls push_back internally and appends 35000."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Bounds Errors slide): `vector<double> salaries;` creates a vector with size 0. Accessing salaries[0] is a bounds error because no elements exist yet. Use push_back to add elements.",
+        "A": "Wrong: vector does NOT auto-resize on [] access — that would silently hide bugs.",
+        "C": "Wrong: [] does not modify size, only push_back/pop_back do.",
+        "D": "Wrong: [] is a direct subscript operator, not an alias for push_back."
+      }
+    },
+    {
+      "id": 9,
+      "type": "terminology",
+      "question": "What do `push_back` and `pop_back` do to a vector?",
+      "code": "salaries.push_back(55000.0);  // size was 9 → now 10\nsalaries.pop_back();           // size was 10 → now 9",
+      "options": {
+        "A": "push_back removes the last element; pop_back adds an element at the front.",
+        "B": "push_back adds an element to the front; pop_back removes the last element.",
+        "C": "push_back adds an element to the end; pop_back removes the last element.",
+        "D": "Both add elements — push_back at the end, pop_back at the beginning."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 20 Q6 / Lecture: push_back appends an element to the END of the vector (increasing size by 1); pop_back removes the last element (decreasing size by 1).",
+        "A": "Wrong: Cheng role inversion — push and pop are reversed.",
+        "B": "Wrong: push_back adds to the END, not the front. Front insertion would be push_front (available in deque/list, not vector).",
+        "D": "Wrong: pop_back removes, it does not add."
+      }
+    },
+    {
+      "id": 10,
+      "type": "code-trace",
+      "question": "How is an iterator for `vector<int>` declared?",
+      "code": "vector<int> vect;\n// declare an iterator ...",
+      "options": {
+        "A": "int* iter;",
+        "B": "iterator<int> iter;",
+        "C": "vector<int>::iterator iter;",
+        "D": "vector::iterator<int> iter;"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (Pr16-14.cpp): an iterator for vector<int> is declared as `vector<int>::iterator iter;`. The scope resolution operator :: accesses the nested iterator type defined inside vector<int>.",
+        "A": "Wrong: a raw int* is not an STL iterator — it lacks the iterator interface.",
+        "B": "Wrong: iterator<int> is not valid C++ syntax — the iterator type is nested inside the container.",
+        "D": "Wrong: the template argument goes on vector<int>, not on iterator."
+      }
+    },
+    {
+      "id": 11,
+      "type": "code-trace",
+      "question": "After `iter = vect.begin();`, what does `*iter` give you?",
+      "code": "vector<int> vect;\nvect.push_back(5);\nvect.push_back(10);\nvector<int>::iterator iter = vect.begin();\ncout << *iter;",
+      "options": {
+        "A": "10 — the last element",
+        "B": "The memory address of the first element",
+        "C": "5 — the first element",
+        "D": "The size of the vector"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (Pr16-14.cpp): begin() returns an iterator pointing to the first element. Dereferencing with *iter retrieves that element's value — which is 5.",
+        "A": "Wrong: end()-1 or back() would give the last element; begin() points to the first.",
+        "B": "Wrong: dereferencing (*iter) gives the value, not the address.",
+        "D": "Wrong: size() gives the count of elements — *iter gives an element's value."
+      }
+    },
+    {
+      "id": 12,
+      "type": "code-trace",
+      "question": "What does `count(values.begin(), values.end(), 3)` return if values = [1,2,2,3,3,3]?",
+      "code": "vector<int> values = {1,2,2,3,3,3};\ncout << count(values.begin(), values.end(), 3);",
+      "options": {
+        "A": "1 — the index of the first occurrence of 3",
+        "B": "3 — the number of times 3 appears in the vector",
+        "C": "6 — the total size of the vector",
+        "D": "2 — the number of 2s in the vector"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 20 Q5 / Lecture (Pr16-16.cpp): count(begin, end, value) returns the number of occurrences of value in the range. 3 appears 3 times → returns 3.",
+        "A": "Wrong: find() returns an iterator to the first occurrence — count() counts all occurrences.",
+        "C": "Wrong: 6 is the vector's size; count is an algorithm counting a specific value.",
+        "D": "Wrong: 2 is the count of 2s — count(values.begin(), values.end(), 3) counts 3s."
+      }
+    },
+    {
+      "id": 13,
+      "type": "code-trace",
+      "question": "What does `iter = max_element(numbers.begin(), numbers.end())` return?",
+      "code": "vector<int> numbers; // contains 0,1,2,...,9\niter = max_element(numbers.begin(), numbers.end());\ncout << *iter;",
+      "options": {
+        "A": "9 — the value of the largest element (via *iter)",
+        "B": "An integer equal to the largest value directly",
+        "C": "The index of the largest element",
+        "D": "The count of elements equal to the maximum"
+      },
+      "correct": "A",
+      "explanation": {
+        "correct": "Quiz 20 Q5 / Lecture (Pr16-17.cpp): max_element returns an ITERATOR pointing to the largest element. To get the value, you dereference: *iter gives 9. The output shown is 'The largest value in the vector is 9'.",
+        "B": "Wrong: max_element returns an iterator, not an int — you need *iter to get the value.",
+        "C": "Wrong: iterators are pointer-like, not index-based; use (iter - numbers.begin()) for the index.",
+        "D": "Wrong: count() counts occurrences; max_element finds the position of the maximum."
+      }
+    },
+    {
+      "id": 14,
+      "type": "code-trace",
+      "question": "To traverse a vector<int> vect backwards using an iterator, what is the correct starting point?",
+      "code": "for (iter = ___; iter >= vect.begin(); iter--)\n    cout << *iter << \" \";",
+      "options": {
+        "A": "vect.end()",
+        "B": "vect.begin() + vect.size()",
+        "C": "vect.end() - 1",
+        "D": "vect.rbegin()"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (Pr16-14.cpp): end() points one past the last element, so end()-1 points to the last valid element. The backward loop starts there and steps down to begin().",
+        "A": "Wrong: vect.end() points past the last element — dereferencing it is undefined behavior.",
+        "B": "Wrong: begin() + size() is the same as end() — also one past the last element.",
+        "D": "Wrong: rbegin() is a reverse iterator that requires a different loop pattern (rend() as the terminator); the lecture uses the forward iterator approach."
+      }
+    },
+    {
+      "id": 15,
+      "type": "concept",
+      "question": "In CS16A.cpp, why is a `vector<SurnameInfo>` used instead of a plain array?",
+      "code": "vector<SurnameInfo> surnames;\n// ...\nsurnames.push_back(si);\ncout << surnames.size() << \" \" << surnames.capacity();",
+      "options": {
+        "A": "Because arrays cannot store objects — only primitive types.",
+        "B": "Because the number of surnames is not known at compile time; vector grows dynamically with push_back.",
+        "C": "Because vector provides faster random access than arrays.",
+        "D": "Because SurnameInfo has a destructor and arrays cannot call destructors."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS16A.cpp): the surnames data file has an unknown number of entries. Vector allows dynamic growth via push_back without needing a fixed size at compile time — the capacity doubles as needed.",
+        "A": "Wrong: C++ arrays can hold objects of any type.",
+        "C": "Wrong: both arrays and vectors provide O(1) random access via [] — performance is equivalent.",
+        "D": "Wrong: C++ arrays do call destructors on elements when they go out of scope."
+      }
+    }
+  ]
+}

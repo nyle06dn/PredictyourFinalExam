@@ -1,0 +1,293 @@
+{
+  "id": "backtracking",
+  "title": "Backtracking",
+  "lecture": "Backtracking.pdf",
+  "quiz": "CS1021C Quiz 22 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "concept",
+      "question": "Rule 1 (set reduction) alone sometimes cannot solve a Sudoku puzzle. What does the program do next?",
+      "code": null,
+      "options": {
+        "A": "It reports the puzzle as unsolvable and exits.",
+        "B": "It picks a cell with multiple candidates, pins one element as a guess, creates a new puzzle state, and tries to solve recursively.",
+        "C": "It applies Rule 2 (sole candidate) instead and restarts.",
+        "D": "It randomly shuffles the remaining candidates until a solution appears."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (How to Continue? / Design of a Strategy): when reduce() finishes but cells still have multiple candidates, solve() finds one such cell, pins one possible element, copies the puzzle state, and recurses — giving rise to the backtracking strategy.",
+        "A": "Wrong: the puzzle is not declared unsolvable yet; it still has candidates in every cell (solutionViable returns true).",
+        "C": "Wrong: Rule 2 is part of the Sets & Sudoku phase; the Backtracking lecture builds on Rule 1 alone.",
+        "D": "Wrong: random shuffling is not systematic and not how backtracking works — every candidate is tried in order."
+      }
+    },
+    {
+      "id": 2,
+      "type": "concept",
+      "question": "Why does backtracking in CS18A.cpp require the puzzle to be wrapped in a class (class matrix)?",
+      "code": "// In solve():\nmatrix mcopy(m1); // copy constructor\n// ... modify mcopy, recurse ...",
+      "options": {
+        "A": "Classes run faster than plain arrays for Boolean operations.",
+        "B": "Because backtracking needs to preserve multiple old puzzle states simultaneously — each recursive call holds its own copy, which requires a copy constructor.",
+        "C": "Because 3-D arrays cannot be passed as function arguments in C++.",
+        "D": "Classes are required whenever a program uses recursion."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Project 8): during guessing, we must keep the old puzzle so we can backtrack if a guess is wrong. Because of recursion, many old versions must coexist — one per stack frame. Wrapping the state in a class lets us use a copy constructor to snapshot each version.",
+        "A": "Wrong: access speed is not the reason; the key need is safe copying for backtracking.",
+        "C": "Wrong: 3-D arrays can be passed as arguments; the issue is correctly copying the state, not passing it.",
+        "D": "Wrong: recursion does not inherently require classes — it's the backtracking need to preserve independent state snapshots that drives this design."
+      }
+    },
+    {
+      "id": 3,
+      "type": "terminology",
+      "question": "What is the correct signature for the copy constructor of class matrix?",
+      "code": null,
+      "options": {
+        "A": "matrix(matrix m)",
+        "B": "matrix(matrix* m)",
+        "C": "matrix(const matrix& m)",
+        "D": "matrix(const matrix m)"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: class matrix) / Quiz 22: the copy constructor is `matrix(const matrix& m)`. The & avoids infinite recursion (pass-by-value would invoke the copy constructor to make the parameter); const guarantees the source is not modified.",
+        "A": "Wrong: passing by value (no &) causes the copy constructor to call itself to make the parameter — infinite recursion.",
+        "B": "Wrong: a pointer parameter is not a copy constructor — it is just an ordinary constructor taking a pointer.",
+        "D": "Wrong: same as A — passing by value without & triggers recursion."
+      }
+    },
+    {
+      "id": 4,
+      "type": "code-trace",
+      "question": "Inside the copy constructor of class matrix, what does the innermost assignment do?",
+      "code": "matrix(const matrix& m){\n    for (int i = 0; i < 9; i++)\n        for (int j = 0; j < 9; j++)\n            for (int k = 0; k < 9; k++)\n                thematrix[i][j][k] = (m.thematrix)[i][j][k];\n}",
+      "options": {
+        "A": "It copies the address of the source array — both objects share the same memory.",
+        "B": "It copies one bool value (digit k's candidacy for cell [i][j]) from source to destination.",
+        "C": "It copies one entire row of the Sudoku grid at a time.",
+        "D": "It sets every cell to true (all digits are candidates)."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: class matrix): `thematrix` is `bool[9][9][9]`. The index `[i][j]` identifies a cell; `[k]` selects one of the 9 digit-candidacy bits. The triple loop copies every individual bool, producing a true deep copy of all 729 values.",
+        "A": "Wrong: that would be a shallow copy — exactly the bug the copy constructor is designed to avoid.",
+        "C": "Wrong: the innermost statement copies a single bool, not a whole row.",
+        "D": "Wrong: it copies whatever the source holds — it does not reset to all-true."
+      }
+    },
+    {
+      "id": 5,
+      "type": "code-trace",
+      "question": "What does `m1.get(i, j)` return in class matrix?",
+      "code": "bool *get(int i, int j){ return thematrix[i][j]; }",
+      "options": {
+        "A": "A single bool — whether cell [i][j] is solved.",
+        "B": "A bool* — a pointer to the 9-element candidacy array for cell [i][j].",
+        "C": "An int — the count of remaining candidates in cell [i][j].",
+        "D": "A bool** — a pointer to the entire row i of the matrix."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: class matrix): `thematrix[i][j]` is the 9-element bool array for one cell; returning it decays to a `bool*` pointer. The caller can then index [k] to check or modify individual digit bits.",
+        "A": "Wrong: get() does not compute whether the cell is solved — it just exposes the raw candidacy array.",
+        "C": "Wrong: get() does not count anything — size() does that as a separate helper.",
+        "D": "Wrong: `thematrix[i][j]` selects a single cell's array, not the whole row."
+      }
+    },
+    {
+      "id": 6,
+      "type": "code-trace",
+      "question": "In `getGroups()`, how are the second set of 9 groups (the columns) stored?",
+      "code": "groups[9 + i][j][0] = j;  // columns\ngroups[9 + i][j][1] = i;",
+      "options": {
+        "A": "groups[9+i][j][0] = i;  groups[9+i][j][1] = j;  (same as rows)",
+        "B": "groups[9+i][j][0] = j;  groups[9+i][j][1] = i;  (row and column swapped)",
+        "C": "groups[i][j][0] = j;    groups[i][j][1] = i;    (no offset of 9)",
+        "D": "groups[18+i][j][0] = j; groups[18+i][j][1] = i; (offset of 18)"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp / getGroups): for column group i, the j-th cell is at row=j, col=i. So `groups[9+i][j][0] = j` (the row) and `groups[9+i][j][1] = i` (the column). Row and column are swapped relative to the row-group assignment.",
+        "A": "Wrong: that is the row-group formula — column groups swap row and column to traverse down, not across.",
+        "C": "Wrong: column groups use the offset 9, not 0; groups[i] are the row groups.",
+        "D": "Wrong: offset 18 is reserved for the nine 3×3 block groups, not the column groups."
+      }
+    },
+    {
+      "id": 7,
+      "type": "concept",
+      "question": "What group ID range is used for the nine 3×3 block groups in `getGroups()`?",
+      "code": "int gid = 18 + i * 3 + j; // i,j in 0..2",
+      "options": {
+        "A": "0 through 8 (the first 9 IDs)",
+        "B": "9 through 17 (the middle 9 IDs)",
+        "C": "18 through 26 (the last 9 IDs)",
+        "D": "27 through 35 (beyond the 27-group array)"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (getGroups): rows use IDs 0–8, columns 9–17, and the nine 3×3 blocks use IDs 18–26. The formula `gid = 18 + i*3 + j` with i,j ∈ {0,1,2} generates exactly 18, 19, …, 26.",
+        "A": "Wrong: 0–8 are the nine row groups.",
+        "B": "Wrong: 9–17 are the nine column groups.",
+        "D": "Wrong: groups[27] would be out of bounds — the array is declared `int groups[27][9][2]`, valid indices 0–26."
+      }
+    },
+    {
+      "id": 8,
+      "type": "concept",
+      "question": "What is the difference between `solutionViable` and `solutionOK` in CS18A.cpp?",
+      "code": "bool solutionViable(matrix& m1); // checks for dead ends\nbool solutionOK(matrix& m1);     // checks for completion",
+      "options": {
+        "A": "solutionViable checks if all cells have size 1; solutionOK checks if any cell has size 0.",
+        "B": "solutionViable returns false if any cell has size 0 (dead end); solutionOK returns true only if every cell has size 1 (fully solved).",
+        "C": "They do the same check; solutionOK is simply the negation of solutionViable.",
+        "D": "solutionViable is called after guessing; solutionOK is called only once at the start."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: solutionOK for You to Write): solutionViable catches dead ends — if any cell's candidate set is empty, no solution is possible (return 0). solutionOK declares success — if every cell has exactly one candidate (size == 1), the puzzle is solved (return 1).",
+        "A": "Wrong: the roles are inverted. solutionViable checks for size==0 (dead end), not size==1 (solved).",
+        "C": "Wrong: they are complementary checks for different conditions, not negations of each other.",
+        "D": "Wrong: in solve(), both are called on every recursive entry, not just once."
+      }
+    },
+    {
+      "id": 9,
+      "type": "code-trace",
+      "question": "What is the exact loop structure inside `reduce(matrix& m1)`?",
+      "code": "void reduce(matrix& m1){\n    bool changed = 1;\n    while (changed) changed = reduceGroups(m1);\n}",
+      "options": {
+        "A": "for (int i = 0; i < 27; i++) reduceGroups(m1);",
+        "B": "bool changed = 1; while (changed) changed = reduceGroups(m1);",
+        "C": "do { reduceGroups(m1); } while (!solutionOK(m1));",
+        "D": "bool changed = 0; while (!changed) changed = reduceGroups(m1);"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp reduceGroups / reduce): `reduce` initializes `changed = 1` so the while loop runs at least once. Each call to `reduceGroups` returns true if any reduction happened and false if nothing changed. The loop exits when a full pass over all 27 groups produces no change.",
+        "A": "Wrong: a fixed loop of 27 does not repeat until convergence — if group 1's reduction enables group 2 to change again, a single pass misses it.",
+        "C": "Wrong: mixing `reduceGroups` with `solutionOK` conflates set reduction with solution checking — they are separate concerns.",
+        "D": "Wrong: starting `changed = 0` means the while condition `(!changed)` is immediately false, so the body never executes."
+      }
+    },
+    {
+      "id": 10,
+      "type": "code-trace",
+      "question": "In `solve()`, once a multi-element cell [i][j] is found, how is `mcopy` prepared before the recursive call with guess k?",
+      "code": "matrix mcopy(m1);\nfor (int r = 0; r < 9; r++) mcopy.set(i,j,r,0);\nmcopy.set(i,j,k,1);",
+      "options": {
+        "A": "mcopy is initialized to all-true, then bit k is set to false.",
+        "B": "All 9 bits of cell [i][j] in mcopy are cleared to false, then only bit k is set to true.",
+        "C": "Bit k is set to true in mcopy without changing any other bits.",
+        "D": "mcopy.set(i,j,k,0) removes element k from the cell, leaving the rest unchanged."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: solve): the loop `for (int r = 0; r < 9; r++) mcopy.set(i,j,r,0)` clears every bit in cell [i][j] of the copy, and then `mcopy.set(i,j,k,1)` pins exactly digit k as the sole candidate — creating a new puzzle state where that cell is committed to k.",
+        "A": "Wrong: the copy constructor copies m1's actual state — it is not reset to all-true.",
+        "C": "Wrong: without first clearing all bits, the cell would still contain its other candidates, contradicting the goal of pinning exactly one digit.",
+        "D": "Wrong: this removes k rather than pinning k — exactly the opposite of what guessing requires."
+      }
+    },
+    {
+      "id": 11,
+      "type": "code-trace",
+      "question": "What does `solve()` return when the current branch has no solution?",
+      "code": "matrix* result = solve(mcopy);\nif (result != 0) return result;\n// try next k ...\nreturn 0;",
+      "options": {
+        "A": "It returns &m1 (a pointer to the original puzzle).",
+        "B": "It returns 0 (null pointer), signalling failure to the caller.",
+        "C": "It throws an exception.",
+        "D": "It returns a pointer to an empty matrix."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: solve): `solve` returns `matrix*`. Returning 0 (null pointer) means this branch produced no solution. The caller checks `if (result != 0)` and, if false, moves to the next candidate — that is the backtracking step.",
+        "A": "Wrong: returning &m1 would mean a solution was found; 0 specifically signals failure.",
+        "C": "Wrong: CS18A.cpp uses return values, not exceptions, to communicate success or failure.",
+        "D": "Wrong: an 'empty matrix' is not part of the protocol; only 0 (null) or a valid pointer are returned."
+      }
+    },
+    {
+      "id": 12,
+      "type": "code-trace",
+      "question": "In `solve()`, what is the very first operation performed on the input puzzle `m1`?",
+      "code": "matrix* solve(matrix& m1){\n    reduce(m1);              // step 1\n    if (!solutionViable(m1)) return 0;\n    if (solutionOK(m1)) return &m1;\n    // ... guessing ...\n}",
+      "options": {
+        "A": "Check if solutionOK — return early if already solved.",
+        "B": "Find the first cell with size > 1 and begin guessing.",
+        "C": "Call reduce(m1) to apply Rule 1 repeatedly until no more changes.",
+        "D": "Check if solutionViable — abort if any cell is empty."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS18A.cpp: solve): the very first line of solve() is `reduce(m1)` — apply Rule 1 to the current puzzle state until no more set reductions are possible. Only after that are viability and completeness checked.",
+        "A": "Wrong: solutionOK is the third check, after reduce and solutionViable.",
+        "B": "Wrong: guessing happens only after reduce, solutionViable, and solutionOK have all been evaluated.",
+        "D": "Wrong: solutionViable is the second check — reduce comes first."
+      }
+    },
+    {
+      "id": 13,
+      "type": "concept",
+      "question": "In the backtracking loop inside `solve()`, why is `matrix mcopy(m1)` created inside the innermost loop?",
+      "code": "for (int k = 0; k < 9; k++) if (m1.get(i,j)[k]){\n    matrix mcopy(m1); // new copy for each guess\n    // ... pin k, recurse ...\n}",
+      "options": {
+        "A": "To avoid calling reduce() on the same matrix twice.",
+        "B": "Each guess k needs a fresh, independent copy of m1; if the guess fails, the next iteration starts from the same unmodified m1.",
+        "C": "The copy constructor is required before any call to set().",
+        "D": "Creating mcopy inside the loop merges all guesses into one final matrix."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Design of a Strategy / CS18A.cpp: solve): backtracking requires that a failed guess can be abandoned and a new guess tried from the same starting point. By creating `mcopy(m1)` fresh for each k inside the loop, each guess starts from the same unmodified m1 state — the core of backtracking.",
+        "A": "Wrong: the reason is state preservation for backtracking, not avoiding duplicate reduce() calls.",
+        "C": "Wrong: set() is a member function that can be called on any matrix object — no copy is required before using it.",
+        "D": "Wrong: each mcopy is an independent object; they do not merge."
+      }
+    },
+    {
+      "id": 14,
+      "type": "terminology",
+      "question": "In the UML diagram for class matrix (Quiz 22), how is the `rule1` member function correctly listed?",
+      "code": null,
+      "options": {
+        "A": "-rule1(g : int) : bool",
+        "B": "+rule1(g : int) : bool",
+        "C": "+rule1(g : int) : void",
+        "D": "+rule1() : bool"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 22 answer: `+rule1(g : int) : bool` — the + prefix marks it public, the parameter uses UML name:type notation, and the return type is bool (it returns whether any change occurred).",
+        "A": "Wrong: the minus prefix means private; rule1 is declared public in the class.",
+        "C": "Wrong: rule1 returns bool (changed flag), not void — the caller uses the return value to decide whether to keep reducing.",
+        "D": "Wrong: rule1 takes a group index g as a parameter — omitting it produces a different (and incorrect) signature."
+      }
+    },
+    {
+      "id": 15,
+      "type": "terminology",
+      "question": "When `solve()` is refactored as a member function of class matrix, how does the call in `main()` change?",
+      "code": "// Before (free function):\nmatrix* m1 = solve(thePuzzle);\n\n// After (member function):\n// ???",
+      "options": {
+        "A": "matrix* m1 = matrix::solve(thePuzzle);",
+        "B": "matrix* m1 = solve(&thePuzzle);",
+        "C": "matrix* m1 = thePuzzle.solve();",
+        "D": "matrix* m1 = thePuzzle->solve();"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 22: when solve() becomes a member function of matrix with signature `matrix* solve()`, the object it operates on is the implicit this — so the call becomes `thePuzzle.solve()` using dot notation on the stack-allocated object.",
+        "A": "Wrong: `matrix::solve(thePuzzle)` is scope-resolution syntax for a static member — non-static member functions are called on an object with dot notation.",
+        "B": "Wrong: passing a pointer is the free-function style; once solve() is a member, the object is implicit and the argument is dropped.",
+        "D": "Wrong: arrow notation `->` is used when the object is accessed via a pointer. `thePuzzle` is a stack object, not a pointer, so dot notation applies."
+      }
+    }
+  ]
+}

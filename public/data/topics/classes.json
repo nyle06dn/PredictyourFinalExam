@@ -1,0 +1,294 @@
+{
+  "id": "classes",
+  "title": "Classes",
+  "lecture": "Classes.pdf",
+  "quiz": "CS1021C Quiz 16 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "terminology",
+      "question": "What is the main difference between object-oriented programming and procedural programming?",
+      "code": null,
+      "options": {
+        "A": "OOP focuses on \"how\" the data is stored; procedural focuses on \"what\" the program does.",
+        "B": "OOP focuses on \"what\" the data does (its behavior); procedural focuses on \"how\" the actions are performed.",
+        "C": "OOP and procedural are identical, except OOP uses different keywords like class and object.",
+        "D": "OOP eliminates functions entirely; procedural is built only from functions."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Per the lecture, an Abstract Data Type specifies \"what\" a data structure does without detailing \"how\" — that is the OOP view. Procedural programming, in contrast, focuses on the process/actions (the \"how\").",
+        "A": "Wrong: this is the inversion of the correct definition (a classic De Morgan-style swap). The \"what\" belongs to OOP, not procedural.",
+        "C": "Wrong: this sounds plausible but is false. The two paradigms differ in how they organize data and behavior, not just in syntax.",
+        "D": "Wrong: OOP still uses functions — they are just called \"member functions\" or \"methods\" and are bundled with their data."
+      }
+    },
+    {
+      "id": 2,
+      "type": "terminology",
+      "question": "Which statement correctly describes the relationship between a class and an instance?",
+      "code": null,
+      "options": {
+        "A": "A class is a distinct object; an instance is the type description.",
+        "B": "A class and an instance are interchangeable terms for the same concept.",
+        "C": "A class is a type (a blueprint); an instance is a distinct object created from that type.",
+        "D": "A class is an object stored in memory; an instance is the source code that defines it."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "The lecture's house analogy makes this exact: the class is the blueprint (the type) and instances are the actual houses (the distinct objects).",
+        "A": "Wrong: this swaps the two terms — a classic Cheng-style inversion distractor.",
+        "B": "Wrong: \"sounds official\" but false. They are deliberately different concepts; conflating them defeats the purpose of OOP.",
+        "D": "Wrong: again the two roles are swapped. The class is the specification; the instance lives in memory."
+      }
+    },
+    {
+      "id": 3,
+      "type": "terminology",
+      "question": "In a class like Rectangle, which pair correctly identifies the attributes vs the methods?",
+      "code": null,
+      "options": {
+        "A": "Attributes are functions; methods are variables.",
+        "B": "Attributes are member variables; methods are member functions.",
+        "C": "Attributes are public; methods are private.",
+        "D": "Attributes are accessors; methods are mutators."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture slide \"Object-Oriented Programming Terminology\": attributes = members (variables) of a class, methods/behaviors = member functions of a class.",
+        "A": "Wrong: classic inversion — the two roles are swapped.",
+        "C": "Wrong: \"sounds official\" but false. Attributes are usually private and methods usually public, but the labels attribute/method describe what the member is, not its access level.",
+        "D": "Wrong: accessors/mutators are kinds of methods (get/set), not the definition of attribute vs method."
+      }
+    },
+    {
+      "id": 4,
+      "type": "terminology",
+      "question": "What does it mean for a class member to be declared public vs private?",
+      "code": null,
+      "options": {
+        "A": "public can be accessed by functions outside the class; private can only be accessed by member functions of the class.",
+        "B": "public can only be accessed by member functions of the class; private can be accessed by functions outside the class.",
+        "C": "public members are stored on the heap; private members are stored on the stack.",
+        "D": "public members have a return value; private members do not."
+      },
+      "correct": "A",
+      "explanation": {
+        "correct": "Directly from the \"Access Specifiers\" slide: public = accessible by functions outside the class; private = only accessible by class member functions.",
+        "B": "Wrong: De Morgan-style inversion of the correct rule. Confusing public and private is the most common exam trap.",
+        "C": "Wrong: storage location has nothing to do with access specifiers — \"sounds official\" distractor.",
+        "D": "Wrong: access specifiers control visibility, not whether a function returns a value."
+      }
+    },
+    {
+      "id": 5,
+      "type": "terminology",
+      "question": "Which best describes an accessor vs a mutator?",
+      "code": null,
+      "options": {
+        "A": "Accessor sets the value (setX); mutator retrieves it (getX).",
+        "B": "Accessor and mutator are two names for the same kind of function.",
+        "C": "Accessor retrieves a value (getX); mutator stores or changes a value (setX).",
+        "D": "Accessor is private; mutator is public."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: \"Mutator: stores a value in a private member variable... (setX()). Accessor: retrieves a value from a private member variable... (getX()).\"",
+        "A": "Wrong: classic Cheng swap — get and set roles are reversed.",
+        "B": "Wrong: \"sounds official\" but false; the two terms label opposite jobs.",
+        "D": "Wrong: both can be public — visibility is unrelated to whether the function reads or writes."
+      }
+    },
+    {
+      "id": 6,
+      "type": "syntax-trace",
+      "question": "Compare these two object creations. Which statement is true?",
+      "code": "Rectangle box;\nRectangle *box2 = new Rectangle;",
+      "options": {
+        "A": "Both are dynamically allocated on the heap.",
+        "B": "Both are allocated as local or global variables on the stack.",
+        "C": "box is allocated as a local/global variable; box2 is dynamically allocated on the heap.",
+        "D": "box is dynamically allocated; box2 is allocated as a local/global variable."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "From Quiz 16 #3: Rectangle box; is allocated as a global or local variable, while Rectangle *box = new Rectangle; is dynamically allocated.",
+        "A": "Wrong: only the version using new touches the heap.",
+        "B": "Wrong: only the bare declaration is stack/global; new always allocates dynamically.",
+        "D": "Wrong: this swaps the two — a Cheng-style inversion distractor."
+      }
+    },
+    {
+      "id": 7,
+      "type": "terminology",
+      "question": "Both Rectangle box; and Rectangle *box = new Rectangle; create a Rectangle without arguments. Which constructor is invoked?",
+      "code": null,
+      "options": {
+        "A": "A copy constructor.",
+        "B": "The default constructor (the one that takes no arguments).",
+        "C": "An overloaded parameterized constructor.",
+        "D": "A virtual constructor."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 16 #4 + lecture: passing no arguments at construction calls the default constructor — the one with no arguments (or all-default-argument parameters).",
+        "A": "Wrong: copy constructors are invoked when constructing from another object — there is no source object here.",
+        "C": "Wrong: an overloaded parameterized constructor would require arguments, but none are given.",
+        "D": "Wrong: \"sounds official\" — there is no such thing as a virtual constructor in C++."
+      }
+    },
+    {
+      "id": 8,
+      "type": "concept",
+      "question": "After delete kitchen;, the lecture writes kitchen = nullptr;. What is this assignment for?",
+      "code": "delete kitchen;\nkitchen = nullptr;",
+      "options": {
+        "A": "It frees the memory a second time to be safe.",
+        "B": "It disables the now-stale address held by kitchen so it cannot be dereferenced again.",
+        "C": "It re-allocates a fresh Rectangle and assigns it to kitchen.",
+        "D": "It is required by the C++ standard, otherwise the program will not compile."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 16 #5: \"So that the address pointed to by kitchen is disabled.\" After delete, the pointer is dangling; assigning nullptr makes accidental reuse safe to detect.",
+        "A": "Wrong: deleting twice is a double-free bug, not a safety measure.",
+        "C": "Wrong: nullptr is a null value, not a new allocation.",
+        "D": "Wrong: \"sounds official\" — it is good practice, not a compiler requirement."
+      }
+    },
+    {
+      "id": 9,
+      "type": "terminology",
+      "question": "What is the difference between nullptr and void*?",
+      "code": null,
+      "options": {
+        "A": "nullptr is a type; void* is a value.",
+        "B": "nullptr is a value; void* is a type.",
+        "C": "Both are values that mean \"no address\".",
+        "D": "Both are generic pointer types interchangeable in C++11."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 16 #5 (second part): nullptr is a value (a null pointer constant); void* is a type (a generic pointer type).",
+        "A": "Wrong: classic Cheng inversion — type and value are swapped.",
+        "C": "Wrong: void* is a type, not a value — \"sounds official\" but conflates the categories.",
+        "D": "Wrong: nullptr is a literal, void* is a type; they live in different worlds."
+      }
+    },
+    {
+      "id": 10,
+      "type": "code-trace",
+      "question": "int SurnameInfo::compare(SurnameInfo* snp, Race race) const; is a method of class SurnameInfo. Given two SurnameInfo objects A and B, which call correctly compares A to B for a given race?",
+      "code": "int SurnameInfo::compare(SurnameInfo* snp, Race race) const;",
+      "options": {
+        "A": "A.compare(B, race);",
+        "B": "A.compare(&B, race);",
+        "C": "A->compare(&B, race);",
+        "D": "compare(A, &B, race);"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 16 #6: A.compare(&B, race). The first parameter is SurnameInfo*, so we must pass an address — that means &B. The call is on object A using the dot operator.",
+        "A": "Wrong: passes B by value, but the parameter type is SurnameInfo* — operator swap (& dropped).",
+        "C": "Wrong: A is an object, not a pointer, so use . not -> (operator swap distractor).",
+        "D": "Wrong: compare is a member function; you cannot call it as a free function with A as a first argument."
+      }
+    },
+    {
+      "id": 11,
+      "type": "terminology",
+      "question": "OOP code is often split into Rectangle.h, Rectangle.cpp, and CS13C.cpp. What is each file for?",
+      "code": null,
+      "options": {
+        "A": "Rectangle.h is the implementation; Rectangle.cpp is the specification; CS13C.cpp uses the class.",
+        "B": "Rectangle.h is the specification; Rectangle.cpp is the implementation; CS13C.cpp uses the class.",
+        "C": "All three files contain the same class declaration, copy-pasted.",
+        "D": "Rectangle.h is the use; Rectangle.cpp is the specification; CS13C.cpp is the implementation."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 16 #7: The .h file holds the class specification (declarations), the .cpp file holds the member function implementations, and the third file uses the class via main().",
+        "A": "Wrong: classic Cheng swap — specification and implementation are reversed.",
+        "C": "Wrong: copying the declaration into every file would cause multiple-definition link errors and defeat the point of #include.",
+        "D": "Wrong: roles are scrambled — neither the specification nor implementation lives in the use file."
+      }
+    },
+    {
+      "id": 12,
+      "type": "terminology",
+      "question": "What is the difference between an inline member function and a regular member function?",
+      "code": null,
+      "options": {
+        "A": "An inline member function is only declared in the specification; a regular one is defined inside the class.",
+        "B": "An inline member function is defined in the class specification; a regular one is only declared in the specification (and defined separately).",
+        "C": "Inline functions can never be const; regular functions can.",
+        "D": "Inline member functions cannot return a value; regular ones can."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 16 #8: An inline member function has its body written inside the class declaration. A regular member function is only declared in the class and defined later (e.g., in the .cpp file).",
+        "A": "Wrong: Cheng-style inversion — the two roles are swapped.",
+        "B-extra": null,
+        "C": "Wrong: \"sounds official\" but false — inline functions can be const, e.g., double getWidth() const { return width; }.",
+        "D": "Wrong: inline functions can absolutely return values; getWidth() in the lecture returns a double."
+      }
+    },
+    {
+      "id": 13,
+      "type": "concept",
+      "question": "If you write a class but provide NO constructor at all, what happens?",
+      "code": null,
+      "options": {
+        "A": "The class will not compile until a constructor is added.",
+        "B": "C++ writes a default constructor for you that does nothing.",
+        "C": "C++ writes a default constructor that initializes every member to zero.",
+        "D": "Every object must then be created with new and explicit arguments."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Constructors slide): \"If you write a class with no constructor at all, C++ will write a default constructor for you, one that does nothing.\"",
+        "A": "Wrong: \"sounds strict\" but false — the class compiles fine.",
+        "C": "Wrong: this confuses C++ with languages like Java. The compiler-generated default constructor does nothing — it does not zero-initialize members.",
+        "D": "Wrong: with the compiler-generated default constructor, plain Rectangle r; works."
+      }
+    },
+    {
+      "id": 14,
+      "type": "code-trace",
+      "question": "Given Rectangle *rPtr = &myRect;, which line correctly calls setLength(12.5) on the pointed-to object?",
+      "code": "Rectangle myRect;\nRectangle *rPtr = &myRect;",
+      "options": {
+        "A": "rPtr.setLength(12.5);",
+        "B": "rPtr->setLength(12.5);",
+        "C": "*rPtr.setLength(12.5);",
+        "D": "&rPtr->setLength(12.5);"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Pointer to an Object): with a pointer, use the arrow operator: rPtr->setLength(12.5);",
+        "A": "Wrong: rPtr is a pointer, not an object — operator swap (. vs ->).",
+        "C": "Wrong: due to precedence, *rPtr.setLength(...) tries .setLength on rPtr first (which is a pointer), then dereferences the result. To do it the long way you would need (*rPtr).setLength(12.5);",
+        "D": "Wrong: prepending & makes no sense here — operator-swap distractor."
+      }
+    },
+    {
+      "id": 15,
+      "type": "concept",
+      "question": "Inside a class declaration, if you write members without specifying public: or private:, what is the default access?",
+      "code": "class Rectangle {\n    double width;        // ← what access level?\n    double length;\npublic:\n    void setWidth(double);\n};",
+      "options": {
+        "A": "public — the default for a class is public.",
+        "B": "private — the default for a class is private.",
+        "C": "protected — the default for a class is protected.",
+        "D": "It is a compile error to omit the access specifier."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Access Specifiers): \"If not specified, the default is private.\" Note this is the opposite of struct, where the default is public — a common Cheng-style trap.",
+        "A": "Wrong: this is the rule for struct, not class — \"sounds official\" inversion.",
+        "C": "Wrong: protected is for inheritance; it is never the default for a plain class.",
+        "D": "Wrong: omitting the specifier compiles fine — it just defaults to private."
+      }
+    }
+  ]
+}

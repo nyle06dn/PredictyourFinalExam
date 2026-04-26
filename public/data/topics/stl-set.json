@@ -1,0 +1,293 @@
+{
+  "id": "stl-set",
+  "title": "STL Set",
+  "lecture": "Set.pdf",
+  "quiz": "CS1021C Quiz 23 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "concept",
+      "question": "In the refactored Sudoku solver, `set<int> matrix[9][9]` replaces which part of the original `bool matrix[9][9][9]`?",
+      "code": "// Old:\nbool matrix[9][9][9];   // third dim = candidacy bits\n// New:\nset<int> matrix[9][9];  // ???",
+      "options": {
+        "A": "The entire 3-D array, including the row and column dimensions.",
+        "B": "Only the first dimension (rows).",
+        "C": "The third dimension — each set now stores the candidate digits instead of a 9-element bool array.",
+        "D": "The second dimension (columns)."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (Using set in Sudoku): the 3rd dimension `[9]` encoded a fixed-size bool array of digit candidacies. Replacing it with `set<int>` means each cell holds a dynamic set of candidate integers, eliminating the third array dimension entirely.",
+        "A": "Wrong: the 9×9 grid of cells (the first two dimensions) is preserved — only the per-cell storage representation changes.",
+        "B": "Wrong: rows are still indexed 0–8; the change is in how each cell's candidates are stored.",
+        "D": "Wrong: columns are still indexed 0–8; only the inner representation of candidacies changes."
+      }
+    },
+    {
+      "id": 2,
+      "type": "terminology",
+      "question": "Which header file must you include to use `set<int>` in C++?",
+      "code": "#include <???>\nset<int> candidates;",
+      "options": {
+        "A": "#include <vector>",
+        "B": "#include <algorithm>",
+        "C": "#include <set>",
+        "D": "#include <container>"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (class matrix with set): the STL set template is declared in `<set>`. Similarly, `unordered_set` requires `#include <unordered_set>`.",
+        "A": "Wrong: `<vector>` provides the vector template, not set.",
+        "B": "Wrong: `<algorithm>` provides function templates like sort and count — not the set container.",
+        "D": "Wrong: `<container>` is not a standard C++ header."
+      }
+    },
+    {
+      "id": 3,
+      "type": "concept",
+      "question": "In the set-based matrix class, the copy constructor uses a double nested loop instead of a triple nested loop. Why is the third loop no longer needed?",
+      "code": "// set-based copy constructor:\nfor (int i = 0; i < 9; i++)\n    for (int j = 0; j < 9; j++)\n        thematrix[i][j] = (m.thematrix)[i][j];",
+      "options": {
+        "A": "The set is smaller than the bool array, so fewer iterations are needed.",
+        "B": "The assignment `thematrix[i][j] = (m.thematrix)[i][j]` invokes set's built-in assignment operator, which copies all elements — no manual loop over k is required.",
+        "C": "The third loop was wrong in the bool version and has been removed as a bug fix.",
+        "D": "unordered_set does not support iteration, so the loop cannot be written."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (class matrix with set): `set<int>` has an overloaded assignment operator that performs a deep copy of all its elements. One line `thematrix[i][j] = (m.thematrix)[i][j]` copies the entire candidate set for one cell — the k loop that manually copied each bool is no longer necessary.",
+        "A": "Wrong: the number of iterations is determined by correctness, not set size; the reduction is due to the assignment operator, not size.",
+        "C": "Wrong: the bool triple loop was correct for bool arrays; it is simply replaced by the set assignment operator.",
+        "D": "Wrong: both set and unordered_set support iteration; the loop simply isn't needed because assignment does the work."
+      }
+    },
+    {
+      "id": 4,
+      "type": "code-trace",
+      "question": "What does `get(int i, int j)` return in the set-based matrix class?",
+      "code": "set<int> get(int i, int j){ return thematrix[i][j]; }",
+      "options": {
+        "A": "bool* — a pointer to the 9-element candidacy array.",
+        "B": "int — the number of candidates remaining in cell [i][j].",
+        "C": "set<int> — a copy of the candidate set for cell [i][j].",
+        "D": "bool — whether cell [i][j] is solved."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (class matrix with set): get() returns `set<int>`, a copy of the STL set stored at cell [i][j]. This is the direct replacement for the `bool*` that get() returned in the old bool-array version.",
+        "A": "Wrong: `bool*` is the return type in the original bool[9][9][9] version; the set-based version returns `set<int>`.",
+        "B": "Wrong: the element count is obtained via `.size()` on the returned set — get() itself does not compute a count.",
+        "D": "Wrong: a single bool tells you nothing about which candidates remain; you need the whole set."
+      }
+    },
+    {
+      "id": 5,
+      "type": "code-trace",
+      "question": "In the set-based `set()` method, what happens when `value == 0`?",
+      "code": "void set(int i, int j, int k, bool value){\n    if (value == 1) thematrix[i][j].insert(k);\n    else thematrix[i][j].erase(k);\n}",
+      "options": {
+        "A": "k is added to the candidate set at cell [i][j].",
+        "B": "The entire candidate set at cell [i][j] is cleared.",
+        "C": "k is removed from the candidate set at cell [i][j] using erase().",
+        "D": "Nothing happens — only value == 1 has an effect."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (class matrix with set): `if (value == 1) thematrix[i][j].insert(k); else thematrix[i][j].erase(k);` — when value is 0 (false), the digit k is removed from the set, mirroring setting a bool to false in the old representation.",
+        "A": "Wrong: inserting k happens when value == 1, not value == 0.",
+        "B": "Wrong: `.clear()` would clear everything; `.erase(k)` removes only the single element k.",
+        "D": "Wrong: the else branch executes erase(k) for value == 0."
+      }
+    },
+    {
+      "id": 6,
+      "type": "code-trace",
+      "question": "In `readPuzzle`, when the file character `c` is `'x'` (an unknown cell), what code fills it?",
+      "code": "if (c == 'x')\n    for (int k = 1; k <= 9; k++) thePuzzle.set(i,j,k,1);",
+      "options": {
+        "A": "for (int k = 0; k < 9; k++) thePuzzle.set(i,j,k,1);",
+        "B": "for (int k = 1; k <= 9; k++) thePuzzle.set(i,j,k,1);",
+        "C": "thePuzzle.set(i,j,0,1);",
+        "D": "thePuzzle.get(i,j).insert('x');"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (readPuzzle): digits in Sudoku run from 1 to 9. An unknown cell ('x') can be any of those nine digits, so all nine are inserted: `for (int k = 1; k <= 9; k++) thePuzzle.set(i,j,k,1);`",
+        "A": "Wrong: off-by-one — k=0 is not a valid Sudoku digit; k must start at 1 and run through 9.",
+        "C": "Wrong: inserting only k=0 leaves the cell with a single invalid candidate.",
+        "D": "Wrong: get() returns a copy; modifications to the copy don't affect thematrix. Also 'x' is not a valid int candidate."
+      }
+    },
+    {
+      "id": 7,
+      "type": "code-trace",
+      "question": "In `readPuzzle`, how is a known digit character (e.g., `'7'`) converted to an integer to store in the puzzle?",
+      "code": "else{\n    int l = c - '0';\n    thePuzzle.set(i,j,l,1);\n}",
+      "options": {
+        "A": "int l = atoi(&c);",
+        "B": "int l = (int)c;",
+        "C": "int l = c - '0';",
+        "D": "int l = c - 1;"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (readPuzzle): subtracting the character '0' from a digit character converts it to its integer value: '7' - '0' = 55 - 48 = 7. This is the standard C/C++ idiom for single-digit char-to-int conversion.",
+        "A": "Wrong: atoi requires a null-terminated string, not a single char address — using &c is unsafe.",
+        "B": "Wrong: casting c directly to int gives the ASCII code (e.g., 55 for '7'), not the digit value 7.",
+        "D": "Wrong: subtracting 1 from the char gives the ASCII value minus 1, not the digit."
+      }
+    },
+    {
+      "id": 8,
+      "type": "code-trace",
+      "question": "In `showMatrix`, what condition determines whether to print the digit or `'x'` for cell [i][j]?",
+      "code": "if (m1.get(i, j).size() == 1)\n    cout << *m1.get(i, j).begin() << \" \";\nelse cout << \"x \";",
+      "options": {
+        "A": "if (m1.get(i, j).size() > 0)",
+        "B": "if (m1.get(i, j).size() == 1)",
+        "C": "if (m1.get(i, j).begin() != m1.get(i, j).end())",
+        "D": "if (m1.get(i, j).size() == 9)"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (showMatrix): a cell is 'solved' when exactly one candidate remains — size() == 1. More than one candidate means the cell is still undetermined and is displayed as 'x'.",
+        "A": "Wrong: size() > 0 is true for any non-empty set, including cells with 2–9 candidates — it doesn't distinguish solved from unsolved.",
+        "C": "Wrong: this is equivalent to size() > 0, same issue as A.",
+        "D": "Wrong: size() == 9 means all digits are still possible — the cell is completely unknown, not solved."
+      }
+    },
+    {
+      "id": 9,
+      "type": "code-trace",
+      "question": "In `showMatrix`, when `m1.get(i,j).size() == 1`, how is the digit value retrieved and printed?",
+      "code": "cout << *m1.get(i, j).begin() << \" \";",
+      "options": {
+        "A": "m1.get(i,j)[0] — subscript access like a vector.",
+        "B": "*m1.get(i,j).begin() — dereference the iterator to the first (only) element.",
+        "C": "m1.get(i,j).front() — the front() member function of set.",
+        "D": "m1.get(i,j).size() — the count of elements."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (showMatrix): `begin()` returns an iterator to the first element of the set. Since size is 1, the first element is the sole candidate. Dereferencing with `*` retrieves its int value for printing.",
+        "A": "Wrong: `set<int>` does not support `[]` subscript access — that is a vector/array feature.",
+        "C": "Wrong: `set<int>` does not have a `front()` member function — that belongs to list and deque.",
+        "D": "Wrong: `size()` returns 1 (the count), not the digit stored in the set."
+      }
+    },
+    {
+      "id": 10,
+      "type": "code-trace",
+      "question": "In `isSubset`, what does `set2.find(m) == set2.end()` mean?",
+      "code": "bool isSubset(const set<int> set1, const set<int> set2){\n    for (int m : set1)\n        if (set2.find(m) == set2.end()) return 0;\n    return 1;\n}",
+      "options": {
+        "A": "Element m was found in set2.",
+        "B": "set2 is empty.",
+        "C": "Element m was NOT found in set2.",
+        "D": "m equals the last element of set2."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 23 / Lecture (isSubset): `find()` returns an iterator to the found element, or `end()` if the element is absent. `find(m) == end()` means m is NOT in set2, so set1 is not a subset — return 0.",
+        "A": "Wrong: that is the reverse — `find(m) != set2.end()` means m WAS found.",
+        "B": "Wrong: `end()` always points past the last element regardless of set size; it does not indicate emptiness.",
+        "D": "Wrong: `end()` is a sentinel past-the-last-element iterator, not a pointer to the last element."
+      }
+    },
+    {
+      "id": 11,
+      "type": "code-trace",
+      "question": "How does `isDisjoint`'s find condition differ from `isSubset`'s find condition?",
+      "code": "// isSubset:\nif (set2.find(m) == set2.end()) return 0;\n\n// isDisjoint:\nif (set2.find(m) != set2.end()) return 0;",
+      "options": {
+        "A": "They are identical — both return 0 when m is missing from set2.",
+        "B": "isDisjoint uses != (returns 0 if m IS found in set2); isSubset uses == (returns 0 if m is NOT found in set2).",
+        "C": "isDisjoint uses == (returns 0 if m is absent); isSubset uses != (returns 0 if m is present).",
+        "D": "isDisjoint does not use find() at all."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 23: isSubset fails (`return 0`) when an element of set1 is ABSENT from set2 (`== end()`). isDisjoint fails (`return 0`) when an element of set1 IS PRESENT in set2 (`!= end()`), because any shared element proves the sets are not disjoint.",
+        "A": "Wrong: they have opposite conditions — the key distinction is `==` vs `!=`.",
+        "C": "Wrong: this inverts both conditions — isDisjoint returns 0 when m is found (present), not absent.",
+        "D": "Wrong: both functions use `set2.find(m)` to check membership."
+      }
+    },
+    {
+      "id": 12,
+      "type": "code-trace",
+      "question": "What does the custom `size()` function return for `set<int> s = {2, 5, 7}`?",
+      "code": "int size(const set<int> set1){\n    int size = 0;\n    for (int m : set1) size++;\n    return size;\n}",
+      "options": {
+        "A": "7 — the value of the last element.",
+        "B": "14 — the sum of all elements.",
+        "C": "2 — the index of the first element.",
+        "D": "3 — one increment per element in the set."
+      },
+      "correct": "D",
+      "explanation": {
+        "correct": "Quiz 23: the loop `for (int m : set1) size++` iterates once for each element in the set. For {2, 5, 7} there are three elements, so size is incremented three times and returns 3.",
+        "A": "Wrong: 7 is the value of one element — the counter counts elements, not their values.",
+        "B": "Wrong: the code counts elements, not their sum. 2+5+7=14 would require `size += m`, not `size++`.",
+        "C": "Wrong: 2 is the smallest element's value; the counter starts at 0 and goes up by 1 per element."
+      }
+    },
+    {
+      "id": 13,
+      "type": "terminology",
+      "question": "In the set-based Sudoku, the range-based for loop `for (int m : set1)` is used. What is an equivalent alternative syntax shown in the lecture?",
+      "code": "// version A:\nfor (int m : set1) set1.erase(m);\n// version B:\nfor (auto& m : set2) set1.erase(m);",
+      "options": {
+        "A": "for (m in set1)",
+        "B": "for (auto& m : set1)",
+        "C": "foreach (int m, set1)",
+        "D": "for (set1.begin(); m != set1.end(); m++)"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 23 / Lecture: `for (int m : set1)` and `for (auto& m : set1)` are both valid range-based for loops over a set. `auto&` lets the compiler deduce the type and avoids copying each element.",
+        "A": "Wrong: `for (m in set1)` is Python syntax, not C++.",
+        "C": "Wrong: `foreach` is not standard C++ — it exists in some frameworks but not in the core language.",
+        "D": "Wrong: this resembles a traditional iterator loop but the syntax is malformed — m is not declared and is not an iterator."
+      }
+    },
+    {
+      "id": 14,
+      "type": "concept",
+      "question": "What is the key practical difference between `set<int>` and `unordered_set<int>` when used in the Sudoku matrix class?",
+      "code": "#include <set>            // ordered\n#include <unordered_set>  // unordered",
+      "options": {
+        "A": "`set<int>` supports insert() and erase(); `unordered_set<int>` does not.",
+        "B": "`set<int>` keeps elements in sorted order; `unordered_set<int>` does not guarantee element order but may be faster for lookups.",
+        "C": "`unordered_set<int>` stores duplicates; `set<int>` does not.",
+        "D": "Only `set<int>` can be used as a data member inside a class."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (Template unordered_set): both set and unordered_set support insert(), erase(), find(), size(), and begin()/end(). The difference is ordering: `set` stores elements in sorted order (useful for iteration); `unordered_set` uses hashing, which can offer faster average-case lookups but does not sort.",
+        "A": "Wrong: unordered_set supports insert() and erase() — the interface is the same as set.",
+        "C": "Wrong: both set and unordered_set reject duplicate elements — that is what distinguishes them from multiset and unordered_multiset.",
+        "D": "Wrong: both can be used as data members in a class, as shown in the two versions of class matrix."
+      }
+    },
+    {
+      "id": 15,
+      "type": "code-trace",
+      "question": "In `difference_update`, what does `for (auto& m : set2) set1.erase(m);` do when `set1 = {1,3,5}` and `set2 = {3,5,7}`?",
+      "code": "void difference_update(unordered_set<int> set1,\n                       const unordered_set<int> set2){\n    for (auto& m : set2) set1.erase(m);\n}",
+      "options": {
+        "A": "set1 becomes {1, 3, 5, 7} — union of both sets.",
+        "B": "set1 becomes {3, 5} — the intersection of both sets.",
+        "C": "set1 becomes {1} — elements of set1 that are not in set2.",
+        "D": "set2 becomes {7} — elements of set2 not in set1."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (difference_update): the loop erases every element of set2 from set1. Starting with {1,3,5}, erasing 3, 5, and 7 (7 is absent from set1 so erase is a no-op) leaves {1}. This implements the set difference set1 \\ set2.",
+        "A": "Wrong: union would require inserting set2's elements into set1, not erasing them.",
+        "B": "Wrong: intersection would keep only common elements — that would require a different approach.",
+        "D": "Wrong: set2 is a const parameter by value; the function modifies set1, not set2."
+      }
+    }
+  ]
+}

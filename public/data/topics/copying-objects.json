@@ -1,0 +1,293 @@
+{
+  "id": "copying-objects",
+  "title": "Copying Objects",
+  "lecture": "Copying Objects.pdf",
+  "quiz": "CS1021C Quiz 18 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "concept",
+      "question": "After the assignment instance2 = instance1; using the default (memberwise) assignment, what is true?",
+      "code": "M instance1, instance2;\n// ... populate instance1 ...\ninstance2 = instance1;",
+      "options": {
+        "A": "instance2 is completely independent; changing instance1 never affects instance2.",
+        "B": "The assignment copies every member field of instance1 into the corresponding field of instance2.",
+        "C": "The assignment is illegal unless operator= is explicitly overloaded.",
+        "D": "Only public members are copied; private members are skipped."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: memberwise assignment copies each member variable from the right-hand object to the left-hand object, one field at a time.",
+        "A": "Wrong: with a default (shallow) copy, pointer members in both objects point to the same heap memory — they are NOT independent.",
+        "C": "Wrong: the compiler provides a default operator= automatically — no explicit overload is required.",
+        "D": "Wrong: memberwise assignment copies all members regardless of access level."
+      }
+    },
+    {
+      "id": 2,
+      "type": "concept",
+      "question": "A class M has a char* member b allocated on the heap. After the default copy constructor copies m1 into m2, what is the danger?",
+      "code": "M m1(\"hello\");\nM m2 = m1;  // default copy constructor",
+      "options": {
+        "A": "The copy constructor throws an exception because char* cannot be copied.",
+        "B": "Both m1 and m2 have their own separate heap allocations, which wastes memory.",
+        "C": "Both m1.b and m2.b point to the same heap block; destroying one object corrupts the other.",
+        "D": "The copy constructor refuses to copy private members, leaving m2.b null."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 18 Q1 / Lecture: the default copy constructor performs a shallow copy — it copies the pointer value, not the data it points to. Both objects share the same heap block, so deleting one dangling the other's pointer.",
+        "A": "Wrong: the default copy constructor copies the pointer value just fine — the danger is not a compile error but a runtime hazard.",
+        "B": "Wrong: the default copy makes only one allocation shared by both — there is no separate copy.",
+        "D": "Wrong: the default copy constructor copies all members including private ones."
+      }
+    },
+    {
+      "id": 3,
+      "type": "terminology",
+      "question": "What is the correct signature for a custom copy constructor for class M?",
+      "code": null,
+      "options": {
+        "A": "M(M obj)",
+        "B": "M(M* obj)",
+        "C": "M(const M &obj)",
+        "D": "M(const M obj)"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 18 Q2 / Lecture: the copy constructor takes a const reference to an object of the same class: M(const M &obj). The & prevents infinite recursion (passing by value would invoke the copy constructor again); const ensures the source is not modified.",
+        "A": "Wrong: passing by value (M obj) would call the copy constructor to create the parameter — infinite recursion.",
+        "B": "Wrong: a pointer parameter (M* obj) is not a copy constructor — it is just an ordinary constructor taking a pointer.",
+        "D": "Wrong: passing by value (M obj) without & causes infinite recursion, same as option A."
+      }
+    },
+    {
+      "id": 4,
+      "type": "code-trace",
+      "question": "Which of the following statements invokes the copy constructor (rather than operator=)?",
+      "code": "M m1(\"hello\");\nM m2 = m1;   // statement 1\nM m3(m1);    // statement 2\nM m4;        // statement 3\nm4 = m1;     // statement 4",
+      "options": {
+        "A": "Only statement 4 (m4 = m1).",
+        "B": "Only statement 1 (M m2 = m1).",
+        "C": "Statements 1 and 2 only.",
+        "D": "Statements 1, 2, and 4."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 18 Q2: M m2 = m1 and M m2(m1) both invoke the copy constructor because they initialize a new object. Statement 4 (m4 = m1) assigns to an already-existing object, so it calls operator=, not the copy constructor.",
+        "A": "Wrong: statement 4 uses operator=, not the copy constructor.",
+        "B": "Wrong: statement 2 (M m3(m1)) also calls the copy constructor — it is explicit copy-initialization.",
+        "D": "Wrong: statement 4 is an assignment to an existing object and calls operator=."
+      }
+    },
+    {
+      "id": 5,
+      "type": "terminology",
+      "question": "What is the correct signature for overloading operator= in class M?",
+      "code": null,
+      "options": {
+        "A": "void operator=(M right)",
+        "B": "M operator=(const M &right)",
+        "C": "const M& operator=(const M &right)",
+        "D": "const M& operator=(M right)"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 18 Q3 / Lecture: operator= returns const M& (a const reference to the current object) and takes a const M& parameter to avoid an extra copy. Returning a reference enables chained assignment (a = b = c).",
+        "A": "Wrong: returning void makes chained assignment (a = b = c) impossible.",
+        "B": "Wrong: returning M by value would call the copy constructor on the return path and disallows chaining properly.",
+        "D": "Wrong: taking M by value (no &) causes an extra copy constructor call for the parameter."
+      }
+    },
+    {
+      "id": 6,
+      "type": "concept",
+      "question": "Inside operator=, what does the return statement `return *this;` accomplish?",
+      "code": "const M& M::operator=(const M &right) {\n    delete [] b;\n    b = new char[strlen(right.b) + 1];\n    strcpy(b, right.b);\n    return *this;\n}",
+      "options": {
+        "A": "It deletes the current object after the assignment completes.",
+        "B": "It returns a copy of the current object by value.",
+        "C": "It returns a reference to the current object, enabling chained assignments like a = b = c.",
+        "D": "It is required by the compiler but has no observable effect."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: returning *this returns a reference to the left-hand object. This lets the result of one assignment be used as the left side of another, enabling a = b = c.",
+        "A": "Wrong: returning *this does not destroy the object — it hands a reference back to the caller.",
+        "B": "Wrong: *this is returned as a reference (the return type is const M&), not a copy.",
+        "D": "Wrong: the return value is observable — it enables chained assignments."
+      }
+    },
+    {
+      "id": 7,
+      "type": "concept",
+      "question": "Inside a member function of class M, what does the keyword `this` refer to?",
+      "code": "void M::setNum(int num) {\n    this->num = num;\n}",
+      "options": {
+        "A": "The class definition itself.",
+        "B": "A pointer to the object on which the member function was called.",
+        "C": "A pointer to the first member variable in the class.",
+        "D": "The return value of the current function."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: this is a predefined pointer that holds the address of the object that invoked the member function. Inside setNum, this->num refers to the member variable of that specific instance.",
+        "A": "Wrong: the class definition is a type; this is a runtime pointer to an object, not to type metadata.",
+        "C": "Wrong: this points to the whole object, not specifically to its first field.",
+        "D": "Wrong: this is a pointer to the current object, completely unrelated to the return value."
+      }
+    },
+    {
+      "id": 8,
+      "type": "code-trace",
+      "question": "In operator=, `this` points to which object when the call m2 = m1; executes?",
+      "code": "m2 = m1;",
+      "options": {
+        "A": "m1 — the right-hand side (source) object.",
+        "B": "m2 — the left-hand side (destination) object.",
+        "C": "A temporary copy made before the assignment.",
+        "D": "The previous value of m2 before it was overwritten."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 18 Q3: when m2 = m1 is written, operator= is called on m2 (the left-hand operand), so this points to m2.",
+        "A": "Wrong: m1 is passed as the right parameter; it is not the object on which the function is called.",
+        "C": "Wrong: no temporary is involved — the function is called directly on m2.",
+        "D": "Wrong: this always refers to the live current object, not some saved previous state."
+      }
+    },
+    {
+      "id": 9,
+      "type": "concept",
+      "question": "If operator= is declared as `const M& operator=(const M right)` (no & on the parameter), what extra overhead occurs every time m2 = m1; executes?",
+      "code": "const M& operator=(const M right);  // no & on parameter",
+      "options": {
+        "A": "The destructor is called an extra time on m2.",
+        "B": "The copy constructor is called to create the parameter right, adding an unnecessary deep copy.",
+        "C": "The compiler silently ignores the missing & and optimizes it away.",
+        "D": "operator= cannot compile without the & on the parameter."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 18 Q4: passing by value (no &) causes the copy constructor to be invoked to create the parameter right before the function body even runs. This is an extra, unnecessary deep copy.",
+        "A": "Wrong: the destructor on m2 is called inside the function body (delete [] b) as expected — the extra call is the copy constructor, not the destructor.",
+        "C": "Wrong: the compiler does not silently fix missing references — it faithfully passes by value and calls the copy constructor.",
+        "D": "Wrong: the code compiles; it just has hidden performance overhead."
+      }
+    },
+    {
+      "id": 10,
+      "type": "code-trace",
+      "question": "Which function call triggers the copy constructor for class M?",
+      "code": "void fun1(M m)  { /* pass by value    */ }\nvoid fun2(M &m) { /* pass by reference */ }\n\nM obj;\nfun1(obj);  // call A\nfun2(obj);  // call B",
+      "options": {
+        "A": "Call B only (pass by reference).",
+        "B": "Both call A and call B.",
+        "C": "Neither — functions never invoke the copy constructor.",
+        "D": "Call A only (pass by value)."
+      },
+      "correct": "D",
+      "explanation": {
+        "correct": "Quiz 18 Q5: passing an object by value (fun1) creates a copy of the argument, which calls the copy constructor. Passing by reference (fun2) binds directly to the original object — no copy is made.",
+        "A": "Wrong: passing by reference does NOT invoke the copy constructor.",
+        "B": "Wrong: only pass-by-value triggers the copy constructor, not pass-by-reference.",
+        "C": "Wrong: passing by value absolutely invokes the copy constructor."
+      }
+    },
+    {
+      "id": 11,
+      "type": "terminology",
+      "question": "Which of the following C++ operators CANNOT be overloaded?",
+      "code": null,
+      "options": {
+        "A": "+ and - (arithmetic operators)",
+        "B": "== and != (comparison operators)",
+        "C": "?: (ternary conditional operator)",
+        "D": "[] (subscript operator)"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: the operators that cannot be overloaded are ?: (ternary), . (member access), .* (pointer-to-member), :: (scope resolution), and sizeof.",
+        "A": "Wrong: + and - can be overloaded — they are among the most commonly overloaded operators.",
+        "B": "Wrong: == and != are freely overloadable.",
+        "D": "Wrong: [] is overloadable — it is commonly overloaded in container classes."
+      }
+    },
+    {
+      "id": 12,
+      "type": "terminology",
+      "question": "How is an overloaded operator named in C++?",
+      "code": "// overloading the + operator for class Distance\nDistance operator+(const Distance &d2);",
+      "options": {
+        "A": "overload_plus",
+        "B": "operator+",
+        "C": "__add__",
+        "D": "plus_operator"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: the function name for an overloaded operator is operator followed immediately by the operator symbol — e.g., operator+, operator=, operator<<.",
+        "A": "Wrong: overload_plus is not C++ syntax — \"sounds official\" distractor.",
+        "C": "Wrong: __add__ is Python's dunder method syntax, not C++.",
+        "D": "Wrong: plus_operator is invented — the correct form is always operatorX."
+      }
+    },
+    {
+      "id": 13,
+      "type": "code-trace",
+      "question": "Class M has `operator int() { return num; }`. What does this enable?",
+      "code": "M m1(42);\nint a = m1;  // is this legal?",
+      "options": {
+        "A": "No — you can never assign an object to an int variable.",
+        "B": "Yes — operator int() defines an implicit conversion from M to int; int a = m1; calls it and stores 42 in a.",
+        "C": "Yes — but only when using an explicit cast: int a = (int)m1;",
+        "D": "No — type-conversion operators must be declared static."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 18 Q6 / Lecture: operator int() is a type-conversion overload that tells the compiler how to convert an M object to int. It makes int a = m1; legal and returns num.",
+        "A": "Wrong: once operator int() is defined, the implicit conversion is perfectly legal.",
+        "C": "Wrong: operator int() (without explicit keyword) enables implicit conversion — no cast required.",
+        "D": "Wrong: type-conversion operators are instance (non-static) member functions."
+      }
+    },
+    {
+      "id": 14,
+      "type": "concept",
+      "question": "Inside the custom copy constructor, why must you allocate new memory rather than simply copy the pointer?",
+      "code": "M::M(const M &obj) {\n    b = new char[strlen(obj.b) + 1];  // correct\n    strcpy(b, obj.b);\n    // b = obj.b;  // WRONG — why?\n}",
+      "options": {
+        "A": "Because obj.b might be null and copying a null pointer crashes.",
+        "B": "Because b = obj.b; would make both objects share the same heap block, causing double-free when either destructor runs.",
+        "C": "Because strcpy requires a newly allocated destination to work correctly.",
+        "D": "Because obj.b is declared const and cannot be assigned to a non-const pointer."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: if you copy the pointer value (b = obj.b), both objects point to the same memory. When the first object is destroyed, its destructor frees that block; the second object's destructor then tries to free it again — undefined behavior (double-free).",
+        "A": "Wrong: null pointer handling is a separate concern and not why deep copy is required.",
+        "C": "Wrong: strcpy works fine with any valid destination pointer — allocation is for independence, not for strcpy's sake.",
+        "D": "Wrong: obj.b being const means you cannot modify what it points to, but you can read it and assign its address — the issue is logical correctness, not const rules."
+      }
+    },
+    {
+      "id": 15,
+      "type": "concept",
+      "question": "A custom operator= for class M begins with `delete [] b;` before allocating new memory. Why?",
+      "code": "const M& M::operator=(const M &right) {\n    delete [] b;           // step 1\n    b = new char[strlen(right.b) + 1];\n    strcpy(b, right.b);\n    return *this;\n}",
+      "options": {
+        "A": "delete [] b; is required to call the destructor on the left-hand object before overwriting.",
+        "B": "Without delete [] b;, the old heap block that b currently points to would be leaked.",
+        "C": "delete [] b; resets b to nullptr so that new char[...] can find a valid address.",
+        "D": "It is optional; C++ frees old memory automatically before any new allocation."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: before reassigning b to newly allocated memory, the old block must be freed with delete []. If skipped, the pointer to the old block is overwritten and the heap memory is permanently leaked.",
+        "A": "Wrong: delete [] b frees a heap array — it does not call a class destructor. The destructor is only invoked when the whole object is destroyed.",
+        "C": "Wrong: new char[...] allocates wherever the heap manager chooses — it does not need b to be null first.",
+        "D": "Wrong: C++ does NOT automatically free old dynamic allocations. That is the programmer's responsibility."
+      }
+    }
+  ]
+}

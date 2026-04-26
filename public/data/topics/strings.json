@@ -1,0 +1,293 @@
+{
+  "id": "strings",
+  "title": "C++ String Class",
+  "lecture": "C++ string Class.pdf",
+  "quiz": "CS1021C Quiz 19 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "terminology",
+      "question": "What is the underlying C++ template that std::string is an alias for?",
+      "code": null,
+      "options": {
+        "A": "std::basic_string<wchar_t>",
+        "B": "std::char_string<char>",
+        "C": "std::basic_string<char>",
+        "D": "std::string_template<char>"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: std::string is a predefined alias for std::basic_string<char>. The code `basic_string<char> firstName;` and `string firstName;` declare the same type.",
+        "A": "Wrong: basic_string<wchar_t> is the alias for std::wstring (wide strings), not std::string.",
+        "B": "Wrong: char_string is invented — the real template is basic_string.",
+        "D": "Wrong: string_template is not a standard type — the correct template name is basic_string."
+      }
+    },
+    {
+      "id": 2,
+      "type": "code-trace",
+      "question": "After `firstName = \"George\";`, what does `firstName.size()` return?",
+      "code": "basic_string<char> firstName;\nfirstName = \"George\";\ncout << firstName.size();",
+      "options": {
+        "A": "7 — including the null terminator '\\0'",
+        "B": "15 — the initial capacity allocated by the system",
+        "C": "6 — the number of characters in \"George\"",
+        "D": "0 — size() is not a valid string method"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS17A.cpp output): George size: 6. size() returns the number of characters in the string, not including any null terminator. \"George\" has 6 characters.",
+        "A": "Wrong: size() does not count the null terminator — that is a C-string detail, not a std::string concern.",
+        "B": "Wrong: 15 is the capacity (allocated buffer), not the size (actual characters).",
+        "D": "Wrong: size() is a standard member function of std::string."
+      }
+    },
+    {
+      "id": 3,
+      "type": "concept",
+      "question": "What is the difference between `size()` and `capacity()` for a string?",
+      "code": "// George size: 6  capacity: 15\n// Washington size: 10  capacity: 15",
+      "options": {
+        "A": "size() is the allocated memory; capacity() is the number of characters stored.",
+        "B": "size() is the number of characters stored; capacity() is the allocated memory.",
+        "C": "They are synonyms — both return the number of characters.",
+        "D": "size() includes the null terminator; capacity() does not."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS17A.cpp): size is the actual characters in the string; capacity is the memory already allocated. Both \"George\"(6) and \"Washington\"(10) share capacity 15 — the system pre-allocated a buffer larger than needed.",
+        "A": "Wrong: classic Cheng inversion — size and capacity roles are swapped.",
+        "C": "Wrong: they measure different things. size() is the logical length; capacity() is the physical buffer.",
+        "D": "Wrong: std::string size() never counts a null terminator — that is purely a C-string concept."
+      }
+    },
+    {
+      "id": 4,
+      "type": "code-trace",
+      "question": "What does `pop_back()` do to the string \"George\"?",
+      "code": "string firstName = \"George\";\nfirstName.pop_back();\ncout << firstName;",
+      "options": {
+        "A": "Prints \"eorge\" — removes the first character.",
+        "B": "Prints \"Georg\" — removes the last character.",
+        "C": "Prints \"George\" — pop_back() has no effect on strings.",
+        "D": "Prints \"Georgi\" — pop_back() appends a default character."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS17B.cpp output): after `firstName.pop_back();`, firstName becomes \"Georg\". pop_back() removes the last character of the string.",
+        "A": "Wrong: pop_back removes from the BACK (end), not the front.",
+        "C": "Wrong: pop_back() definitely modifies the string — it deletes the last character.",
+        "D": "Wrong: pop_back removes a character, it does not append."
+      }
+    },
+    {
+      "id": 5,
+      "type": "terminology",
+      "question": "What does the string `+=` operator do?",
+      "code": "string phrase = \"Hot\";\nphrase += \" Dog\";",
+      "options": {
+        "A": "Replaces the current string with the right-hand string.",
+        "B": "Appends the right-hand string to the end of the left-hand string.",
+        "C": "Compares the two strings and returns true if equal.",
+        "D": "Inserts the right-hand string at position 0 of the left-hand string."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture string operators table: += appends the string on the right to the end of the contents on the left. After phrase += \" Dog\", phrase becomes \"Hot Dog\".",
+        "A": "Wrong: that is what = (assignment) does — += appends, not replaces.",
+        "C": "Wrong: comparison is done with ==, !=, <, > etc. — += is a modification operator.",
+        "D": "Wrong: += always appends to the END, not the beginning."
+      }
+    },
+    {
+      "id": 6,
+      "type": "code-trace",
+      "question": "What does the `+` operator do when applied to two string objects?",
+      "code": "string word1 = \"Hot\";\nstring word2 = \" Dog\";\nstring phrase = word1 + word2;\ncout << phrase;",
+      "options": {
+        "A": "Prints \"Hot\" — only the left operand is kept.",
+        "B": "Causes a compile error — + is not defined for strings.",
+        "C": "Prints \"Hot Dog\" — concatenates word1 and word2.",
+        "D": "Prints \" DogHot\" — + reverses the operand order."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS17F.cpp / string operators table): the + operator concatenates two strings. word1 + word2 produces \"Hot Dog\".",
+        "A": "Wrong: + produces a new string from both operands, not just the left.",
+        "B": "Wrong: + is explicitly listed as an overloaded operator for std::string.",
+        "D": "Wrong: concatenation preserves order — left operand comes first."
+      }
+    },
+    {
+      "id": 7,
+      "type": "terminology",
+      "question": "What does `cin >> firstName;` do when reading into a string?",
+      "code": null,
+      "options": {
+        "A": "Reads the entire line including spaces into firstName.",
+        "B": "Reads characters up to the first whitespace into firstName.",
+        "C": "Reads exactly one character into firstName.",
+        "D": "Reads a fixed number of bytes equal to firstName.capacity()."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture string operators table: >> extracts characters from the stream up to whitespace and inserts into the string. It stops at the first space, tab, or newline.",
+        "A": "Wrong: to read an entire line including spaces, use getline(cin, firstName) — not >>.",
+        "C": "Wrong: >> reads a whole word (up to whitespace), not just one character.",
+        "D": "Wrong: >> is not bounded by capacity() — that is an internal allocation detail."
+      }
+    },
+    {
+      "id": 8,
+      "type": "code-trace",
+      "question": "What does `string aname(myname, 3);` create if myname = \"Chris\"?",
+      "code": "string myname(\"Chris\");\nstring aname(myname, 3);",
+      "options": {
+        "A": "A string containing the 3rd character only: \"i\"",
+        "B": "A string containing the last 3 characters: \"ris\"",
+        "C": "A string containing the first 3 characters: \"Chr\"",
+        "D": "An error — string cannot be initialized with two arguments."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture string definitions table: string aname(myname, 3) defines a string and initializes it with the FIRST 3 characters of myname. \"Chris\" → first 3 = \"Chr\".",
+        "A": "Wrong: the second argument is a character count starting from the beginning, not an index.",
+        "B": "Wrong: it takes the first 3 characters from the front, not the last 3.",
+        "D": "Wrong: this two-argument form is explicitly listed in the lecture as a valid constructor."
+      }
+    },
+    {
+      "id": 9,
+      "type": "code-trace",
+      "question": "What string does `string verb(myname, 3, 2);` produce if myname = \"Chris\"?",
+      "code": "string myname(\"Chris\");\nstring verb(myname, 3, 2);",
+      "options": {
+        "A": "\"Ch\" — 2 characters starting at position 0",
+        "B": "\"is\" — 2 characters starting at position 3",
+        "C": "\"ri\" — 2 characters starting at position 2",
+        "D": "\"Chr\" — first 3 characters"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: string verb(myname, 3, 2) initializes with 2 characters from myname starting at position 3. \"Chris\" positions 0='C',1='h',2='r',3='i',4='s' → starting at 3, take 2 → \"is\".",
+        "A": "Wrong: position 0 would give \"Ch\" — but the start position is 3, not 0.",
+        "C": "Wrong: position 2 gives \"ri\" — but the start position specified is 3.",
+        "D": "Wrong: that is the result of string aname(myname, 3) — this three-argument form adds a start position."
+      }
+    },
+    {
+      "id": 10,
+      "type": "code-trace",
+      "question": "Given line = \"ABBOTT,52739,89.5\", what does `line.substr(0, line.find(','))` return?",
+      "code": "string line = \"ABBOTT,52739,89.5\";\ncout << line.substr(0, line.find(','));",
+      "options": {
+        "A": "\",52739,89.5\" — everything after the comma",
+        "B": "\"ABBOTT,\" — up to and including the comma",
+        "C": "\"ABBOTT\" — everything before the first comma",
+        "D": "\"52739\" — the number between the commas"
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS17D.cpp): find(',') returns 6 (the index of the first comma). substr(0, 6) extracts 6 characters starting at position 0, giving \"ABBOTT\".",
+        "A": "Wrong: that would require substr(line.find(',')+1) — everything after the comma.",
+        "B": "Wrong: substr(0, n) takes n characters but does NOT include the character at position n.",
+        "D": "Wrong: \"52739\" is between the first and second commas — accessing it requires more complex parsing."
+      }
+    },
+    {
+      "id": 11,
+      "type": "code-trace",
+      "question": "Given line = \"ABBOTT,52739,89.5\", what does `line.substr(line.find(',') + 1)` return?",
+      "code": "string line = \"ABBOTT,52739,89.5\";\ncout << line.substr(line.find(',') + 1);",
+      "options": {
+        "A": "\"ABBOTT\"",
+        "B": "\",52739,89.5\"",
+        "C": "\"52739,89.5\"",
+        "D": "\"89.5\""
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS17D.cpp output): find(',') returns 6. +1 gives 7. substr(7) with no second argument returns everything from position 7 to the end: \"52739,89.5\".",
+        "A": "Wrong: \"ABBOTT\" is extracted with substr(0, find(',')).",
+        "B": "Wrong: substr(find(',')) without +1 would include the comma — the +1 skips it.",
+        "D": "Wrong: \"89.5\" comes after the second comma; this call only skips the FIRST comma."
+      }
+    },
+    {
+      "id": 12,
+      "type": "code-trace",
+      "question": "After `phrase.insert(8, \"on a bun \");` where phrase = \"Hot Dog with mustard relish\", what is phrase?",
+      "code": "string phrase = \"Hot Dog with mustard relish\";\nphrase.insert(8, \"on a bun \");\ncout << phrase;",
+      "options": {
+        "A": "\"on a bun Hot Dog with mustard relish\"",
+        "B": "\"Hot Dog with mustard relish on a bun \"",
+        "C": "\"Hot Dog on a bun with mustard relish\"",
+        "D": "\"Hot Dogon a bun  with mustard relish\""
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture (CS17G.cpp output): insert(8, \"on a bun \") inserts the string at position 8. \"Hot Dog \" is 8 characters (positions 0-7), so the insertion happens right after the space following \"Dog\", yielding \"Hot Dog on a bun with mustard relish\".",
+        "A": "Wrong: insert(8, ...) inserts AT position 8, not at the front.",
+        "B": "Wrong: append would add at the end — insert places the text at the specified index.",
+        "D": "Wrong: there IS a space before \"with\" because the original phrase has \" with\" starting at position 8."
+      }
+    },
+    {
+      "id": 13,
+      "type": "concept",
+      "question": "What is the base case for the recursive `generate_permutations` function?",
+      "code": "vector<string> generate_permutations(string s) {\n    vector<string> result;\n    if (s.length() == 0) result.push_back(s);\n    else for (int i = 0; i < s.length(); i++) { ... }\n    return result;\n}",
+      "options": {
+        "A": "s.length() == 1 — a single character has one permutation.",
+        "B": "s.length() == 0 — the empty string has one permutation: \"\".",
+        "C": "s.length() >= 2 — permutations only exist for strings of 2+ characters.",
+        "D": "There is no base case — generate_permutations relies on the vector being empty."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (CS17H.cpp): the base case is s.length() == 0. When given an empty string, the function adds \"\" to result and returns — stopping the recursion.",
+        "A": "Wrong: the code checks length() == 0, not 1. A single character falls into the else branch and recurses on the empty string.",
+        "C": "Wrong: the condition s.length() >= 2 is not checked anywhere — it is inverted logic.",
+        "D": "Wrong: every valid recursion must have a base case — and it IS `if (s.length() == 0)`."
+      }
+    },
+    {
+      "id": 14,
+      "type": "code-trace",
+      "question": "In `generate_permutations(\"abc\")`, when i=1 (removing 'b'), what shorter_s is formed and what permutations are prepended?",
+      "code": "string shorter_s = s.substr(0, i) + s.substr(i + 1);",
+      "options": {
+        "A": "shorter_s = \"bc\"; prepends 'a' → [\"abc\", \"acb\"]",
+        "B": "shorter_s = \"ac\"; prepends 'b' → [\"bac\", \"bca\"]",
+        "C": "shorter_s = \"ab\"; prepends 'c' → [\"cab\", \"cba\"]",
+        "D": "shorter_s = \"bc\"; prepends 'b' → [\"bbc\", \"bcb\"]"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture (recursive trace): when i=1, s[1]='b'. shorter_s = s.substr(0,1)+s.substr(2) = \"a\"+\"c\" = \"ac\". generate_permutations(\"ac\") → [\"ac\",\"ca\"]. Prepend 'b' → [\"bac\",\"bca\"].",
+        "A": "Wrong: i=0 removes 'a' and gives shorter_s=\"bc\", prepending 'a'. When i=1 the removed character is 'b'.",
+        "C": "Wrong: i=2 removes 'c' and gives shorter_s=\"ab\", prepending 'c'. That is the i=2 case.",
+        "D": "Wrong: the prepended character is s[i]='b', but shorter_s must exclude 'b' → it is \"ac\", not \"bc\"."
+      }
+    },
+    {
+      "id": 15,
+      "type": "code-trace",
+      "question": "What does `generate_subsets(\"abc\")` return (in the order shown by the lecture)?",
+      "code": "// generate_subsets(\"bc\") → [\"\", \"b\", \"c\", \"bc\"]\n// then prepend 'a' to all of those",
+      "options": {
+        "A": "[\"\", \"b\", \"c\", \"bc\", \"a\", \"ab\", \"ac\", \"abc\"]",
+        "B": "[\"a\", \"ab\", \"ac\", \"abc\", \"b\", \"c\", \"bc\", \"\"]",
+        "C": "[\"\", \"a\", \"b\", \"ab\", \"c\", \"ac\", \"bc\", \"abc\"]",
+        "D": "[\"abc\", \"ab\", \"ac\", \"a\", \"bc\", \"b\", \"c\", \"\"]"
+      },
+      "correct": "A",
+      "explanation": {
+        "correct": "Lecture (CS17L.cpp / recursive trace): generate_subsets(\"bc\") returns [\"\",\"b\",\"c\",\"bc\"]. The else branch first copies those into v, then appends 'a' prepended to each: \"a\",\"ab\",\"ac\",\"abc\". Final vector: [\"\",\"b\",\"c\",\"bc\",\"a\",\"ab\",\"ac\",\"abc\"].",
+        "B": "Wrong: the subsets from the recursive call come FIRST (they are in v before the loop runs).",
+        "C": "Wrong: this order mixes elements incorrectly — the recursive results all precede the 'a' variants.",
+        "D": "Wrong: the output shows smaller subsets first (from recursion), not largest first."
+      }
+    }
+  ]
+}

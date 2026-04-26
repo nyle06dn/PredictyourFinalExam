@@ -1,0 +1,293 @@
+{
+  "id": "classes-ii",
+  "title": "Classes II",
+  "lecture": "Classes II.pdf",
+  "quiz": "CS1021C Quiz 17 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "terminology",
+      "question": "Which statement about a destructor is FALSE?",
+      "code": null,
+      "options": {
+        "A": "The destructor name is ~ClassName (e.g., ~Rectangle).",
+        "B": "The destructor has no return type and takes no arguments.",
+        "C": "A class can have multiple destructors with different parameter lists.",
+        "D": "If the constructor allocated dynamic memory, the destructor should release it."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: \"Only one destructor per class, i.e., it cannot be overloaded.\" Since a destructor takes no arguments, there can be nothing to differentiate overloads — so only one is ever allowed.",
+        "A": "True — the destructor is named with a tilde: ~Rectangle.",
+        "B": "True — destructor has no return type and takes no arguments, exactly like the lecture states.",
+        "D": "True — the lecture explicitly says: \"If constructor allocates dynamic memory, destructor should release it.\""
+      }
+    },
+    {
+      "id": 2,
+      "type": "code-trace",
+      "question": "When does the destructor execute for an object created with new?",
+      "code": "Rectangle *r = new Rectangle(10, 20);\n// ... use r ...\ndelete r;",
+      "options": {
+        "A": "When the pointer r goes out of scope.",
+        "B": "Immediately after the constructor finishes.",
+        "C": "When delete r; is executed.",
+        "D": "When the program exits main()."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: \"When the object is destroyed, its destructor executes: delete r;\" For dynamically allocated objects, destruction happens at the explicit delete statement.",
+        "A": "Wrong: when the pointer goes out of scope, only the pointer variable is destroyed — the heap memory it points to is not freed unless delete is called.",
+        "B": "Wrong: the constructor and destructor are at opposite ends of the object's lifetime.",
+        "D": "Wrong: without an explicit delete, a heap-allocated object leaks — it is NOT automatically destroyed at main exit."
+      }
+    },
+    {
+      "id": 3,
+      "type": "concept",
+      "question": "A class has these two declarations. What is wrong?",
+      "code": "Square();\nSquare(int = 0);  // will not compile",
+      "options": {
+        "A": "You cannot have a constructor that takes an int.",
+        "B": "Having two constructors that can both be called with no arguments creates an ambiguous default constructor.",
+        "C": "A class may have at most one constructor total.",
+        "D": "Default argument values are not allowed on constructors."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture slide \"Only One Default Constructor and One Destructor\": having Square() AND Square(int = 0) gives two constructors that can both be called with no arguments — the compiler cannot decide which to use when Square s; is written.",
+        "A": "Wrong: int parameters are perfectly legal for constructors.",
+        "C": "Wrong: a class may have many constructors, as long as overload resolution is unambiguous.",
+        "D": "Wrong: default arguments are legal on constructors — the problem is creating an ambiguous default."
+      }
+    },
+    {
+      "id": 4,
+      "type": "concept",
+      "question": "What is required for two overloaded member functions to coexist in the same class?",
+      "code": "void setCost(double);\nvoid setCost(char *);",
+      "options": {
+        "A": "They must have different return types.",
+        "B": "They must have different parameter lists (number or types of parameters).",
+        "C": "One must be public and the other private.",
+        "D": "One must be inline and the other must be defined in the .cpp file."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: \"Non-constructor member functions can also be overloaded. Must have unique parameter lists as for constructors.\" Return type alone is not sufficient — parameter lists must differ.",
+        "A": "Wrong: different return types alone do not resolve overloads — two functions returning int vs double with identical parameters will not compile.",
+        "C": "Wrong: access level is irrelevant to overloading.",
+        "D": "Wrong: inline vs out-of-line is a placement choice, not an overloading requirement."
+      }
+    },
+    {
+      "id": 5,
+      "type": "concept",
+      "question": "What is a private member function used for?",
+      "code": null,
+      "options": {
+        "A": "It can be called by code anywhere in the program.",
+        "B": "It is used for internal processing by the class and can only be called by another member function.",
+        "C": "It is identical to a public member function but runs faster.",
+        "D": "It automatically becomes the destructor when the class is destroyed."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: \"A private member function can only be called by another member function. It is used for internal processing by the class, not for use outside of the class.\"",
+        "A": "Wrong: that describes a public member function.",
+        "C": "Wrong: access level does not affect execution speed.",
+        "D": "Wrong: private member functions are ordinary helper functions; the destructor is always ~ClassName."
+      }
+    },
+    {
+      "id": 6,
+      "type": "code-trace",
+      "question": "What constructor is called for each element when this array is defined?",
+      "code": "InventoryItem inventory[40];",
+      "options": {
+        "A": "No constructor — arrays bypass constructors.",
+        "B": "The constructor that takes three arguments.",
+        "C": "The default (no-argument) constructor.",
+        "D": "A copy constructor from the first element."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: \"Default constructor for object is used when array is defined.\" Each of the 40 elements calls the default constructor.",
+        "A": "Wrong: arrays of objects do call constructors — the default one for each element.",
+        "B": "Wrong: there are no arguments in the array definition, so a multi-arg constructor cannot be selected.",
+        "D": "Wrong: a copy constructor copies from an existing object; there is no source object here."
+      }
+    },
+    {
+      "id": 7,
+      "type": "code-trace",
+      "question": "Which line correctly sets the units of the third element of the inventory array to 30?",
+      "code": "InventoryItem inventory[5];",
+      "options": {
+        "A": "inventory[3].setUnits(30);",
+        "B": "inventory[2].setUnits(30);",
+        "C": "inventory->setUnits(30);",
+        "D": "setUnits(inventory[2], 30);"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Arrays are 0-indexed: the third element is inventory[2]. Member functions on array elements use dot notation: inventory[2].setUnits(30);",
+        "A": "Wrong: off-by-one — inventory[3] is the fourth element, not the third.",
+        "C": "Wrong: inventory is an array (not a pointer to a single object); the arrow operator does not apply here.",
+        "D": "Wrong: setUnits is a member function, not a free function."
+      }
+    },
+    {
+      "id": 8,
+      "type": "terminology",
+      "question": "How many sections does a UML class diagram have, and what are they?",
+      "code": null,
+      "options": {
+        "A": "Two sections: public members and private members.",
+        "B": "Four sections: class name, attributes, constructors, methods.",
+        "C": "Three sections: class name, member variables, member functions.",
+        "D": "Three sections: class name, public interface, private implementation."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: \"A UML diagram for a class has three main sections\" — top: class name; middle: member variables; bottom: member functions (including constructors and destructor).",
+        "A": "Wrong: access level is shown with + and - symbols inside the sections, not by dividing into two sections.",
+        "B": "Wrong: four sections is wrong — constructors live in the member-functions section, not a separate section.",
+        "D": "Wrong: \"sounds official\" but false. The three sections are name / variables / functions, not grouped by access."
+      }
+    },
+    {
+      "id": 9,
+      "type": "terminology",
+      "question": "In a UML class diagram, how do you distinguish a private member from a public member?",
+      "code": null,
+      "options": {
+        "A": "Private members are in the upper section; public members are in the lower section.",
+        "B": "Private members are prefixed with a minus (-); public members are prefixed with a plus (+).",
+        "C": "Private members are prefixed with a plus (+); public members are prefixed with a minus (-).",
+        "D": "Private members are shown in italics; public members are shown in bold."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: \"In UML you indicate a private member with a minus (-) and a public member with a plus (+).\" This is the standard UML access notation.",
+        "A": "Wrong: placement in the diagram is by category (variables vs functions), not by access level.",
+        "C": "Wrong: classic Cheng inversion — + and - are swapped.",
+        "D": "Wrong: \"sounds official\" — UML uses symbols, not font styles, for access notation."
+      }
+    },
+    {
+      "id": 10,
+      "type": "terminology",
+      "question": "In UML notation, how is the data type of a member variable shown?",
+      "code": null,
+      "options": {
+        "A": "Place the type before the variable name: double width",
+        "B": "Place a colon followed by the type after the variable name: width : double",
+        "C": "Place the type in angle brackets: width<double>",
+        "D": "Omit the type — UML class diagrams do not show data types."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: \"To indicate the data type of a member variable, place a colon followed by the name of the data type after the name of the variable.\" Example: - width : double",
+        "A": "Wrong: that is C++ syntax, not UML notation.",
+        "C": "Wrong: angle brackets are used in C++ templates, not UML type notation.",
+        "D": "Wrong: UML class diagrams do show types — that is part of their value."
+      }
+    },
+    {
+      "id": 11,
+      "type": "terminology",
+      "question": "In a UML class diagram, what return type is listed for a constructor?",
+      "code": null,
+      "options": {
+        "A": "void",
+        "B": "The class name (e.g., Rectangle)",
+        "C": "No return type is listed.",
+        "D": "int, since constructors return a status code."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture slide \"Showing Constructors and Destructors\": \"No return type listed for constructors or destructors.\" In UML, a constructor entry like +InventoryItem() : has a colon but nothing after it.",
+        "A": "Wrong: void is for functions that return nothing, but constructors are special — UML omits the return type entirely.",
+        "B": "Wrong: the class name is used as the function name, not the return type.",
+        "D": "Wrong: constructors never return a value in C++ — not even implicitly."
+      }
+    },
+    {
+      "id": 12,
+      "type": "code-trace",
+      "question": "In InventoryItem's constructor, why is description allocated as new char[strlen(desc) + 1]?",
+      "code": "description = new char[strlen(desc) + 1];\nstrcpy(description, desc);",
+      "options": {
+        "A": "strlen returns the buffer size including the null terminator, so +1 avoids allocating extra.",
+        "B": "strlen returns the string length NOT including the null terminator, so +1 reserves space for '\\0'.",
+        "C": "The +1 adds space for a newline character at the end of the string.",
+        "D": "The +1 is a safety margin with no specific purpose."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "strlen counts characters up to but NOT including '\\0'. To store the whole string including the null terminator, you need strlen(desc) + 1 bytes. This is a fundamental C-string pattern.",
+        "A": "Wrong: strlen does not include the null terminator — that is what + 1 fixes.",
+        "C": "Wrong: the null terminator is '\\0', not a newline '\\n'. These are different bytes.",
+        "D": "Wrong: the +1 has an exact purpose — it is not optional padding."
+      }
+    },
+    {
+      "id": 13,
+      "type": "concept",
+      "question": "The InventoryItem destructor contains delete [] description; (with square brackets). Why the brackets?",
+      "code": "~InventoryItem()\n{ delete [] description; }",
+      "options": {
+        "A": "delete [] is required only for objects; delete alone works for arrays.",
+        "B": "delete [] must be used to free any memory allocated with new [] (an array).",
+        "C": "The brackets change delete from a statement into a function call.",
+        "D": "delete [] is older syntax; modern C++ uses just delete."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "description was allocated as new char[...] — an array allocation. The matching deallocation is delete []. Using plain delete on an array-allocated pointer is undefined behavior.",
+        "A": "Wrong: this is the inversion of the correct rule. delete [] is for arrays; delete alone is for single objects.",
+        "C": "Wrong: the brackets are not syntactic sugar for a function call.",
+        "D": "Wrong: delete [] is the standard and required form for arrays in all versions of C++."
+      }
+    },
+    {
+      "id": 14,
+      "type": "code-trace",
+      "question": "An InventoryItem array is initialized as shown. Which constructor does the first element call?",
+      "code": "InventoryItem inventory[3] = {\n    InventoryItem(\"Hammer\", 6.95, 12),\n    InventoryItem(\"Wrench\", 8.75, 20),\n    InventoryItem(\"Pliers\", 3.75, 10)\n};",
+      "options": {
+        "A": "The default constructor — array initialization always uses the default constructor.",
+        "B": "The constructor InventoryItem(string desc, double c, int u).",
+        "C": "The copy constructor — each element copies from the initializer expression.",
+        "D": "No constructor — the braces directly set the memory values."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: when a constructor requires more than one argument, the initializer must take the form of a function call. Each initializer InventoryItem(\"Hammer\", 6.95, 12) explicitly calls the three-argument constructor.",
+        "A": "Wrong: default constructors are only used when no initializer is given.",
+        "C": "Wrong: a copy constructor takes another object of the same type — InventoryItem(\"Hammer\", 6.95, 12) is a constructor call, not a copy.",
+        "D": "Wrong: C++ always calls constructors when creating objects, even in initializer lists."
+      }
+    },
+    {
+      "id": 15,
+      "type": "terminology",
+      "question": "In the UML diagram for SurnameInfo from Quiz 17, how is the parameterized constructor correctly written?",
+      "code": "class SurnameInfo {\nprivate:\n    char *name;\n    int count;\n    float *pctrace;\npublic:\n    SurnameInfo(char *, int, float*);\n    ...\n};",
+      "options": {
+        "A": "-SurnameInfo(n : char*, c : int, p : float*) :",
+        "B": "+SurnameInfo(n : char*, c : int, p : float*) :",
+        "C": "+SurnameInfo(n : char*, c : int, p : float*) : SurnameInfo",
+        "D": "+SurnameInfo(char*, int, float*) : void"
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 17 answer: +SurnameInfo(n : char*, c : int, p : float*) : — the + prefix means public, parameters use name : type notation, and the colon after the closing parenthesis has no return type (constructors list no return type in UML).",
+        "A": "Wrong: the minus prefix means private, but the constructor is declared public.",
+        "C": "Wrong: constructors list NO return type in UML — the class name after the colon is incorrect.",
+        "D": "Wrong: parameters should use name : type format (not bare types), and return type should be empty (not void)."
+      }
+    }
+  ]
+}

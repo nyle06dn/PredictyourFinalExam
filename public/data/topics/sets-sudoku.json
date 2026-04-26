@@ -1,0 +1,293 @@
+{
+  "id": "sets-sudoku",
+  "title": "Sets & Sudoku",
+  "lecture": "Sets and Sudoku.pdf",
+  "quiz": "CS1021C Quiz 19 key.pdf",
+  "questions": [
+    {
+      "id": 1,
+      "type": "terminology",
+      "question": "In the Sudoku solver, what does `bool matrix[9][9][9]` represent?",
+      "code": "bool matrix[9][9][9];  // The third dimension is the set dimension",
+      "options": {
+        "A": "A 9×9 grid of integers, one per cell.",
+        "B": "An 81-element array where each entry holds a bool value.",
+        "C": "A 9×9 grid of cells, where each cell is a bool array of size 9 representing which digits 1-9 are possible.",
+        "D": "A 3D array storing the 27 groups of the puzzle."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: the third dimension is the 'set dimension.' matrix[i][j][k] is true if digit k+1 is still possible in cell (i,j). Each cell is represented as a bool set of 9 candidates.",
+        "A": "Wrong: a single int cannot represent multiple possible candidates — that would eliminate the whole point of constraint propagation.",
+        "B": "Wrong: the array is three-dimensional with [9][9] for row/column and [9] for the candidate set.",
+        "D": "Wrong: groups are stored in `int groups[27][9][2]`, not in the matrix."
+      }
+    },
+    {
+      "id": 2,
+      "type": "terminology",
+      "question": "What does `int groups[27][9][2]` store?",
+      "code": "int groups[27][9][2];  // 27 groups of 9 cells each",
+      "options": {
+        "A": "27 groups, each containing 9 pairs of (row, column) coordinates identifying the cells in that group.",
+        "B": "27 groups of 9 bool values each.",
+        "C": "9 rows and 9 columns, each storing 2 cells.",
+        "D": "27 groups, each with 2 cells identified by their indices."
+      },
+      "correct": "A",
+      "explanation": {
+        "correct": "Lecture / Quiz 19 Q1: groups[g][i][0] and groups[g][i][1] store the row and column of the ith cell in group g. There are 27 groups (9 rows + 9 columns + 9 squares), each with 9 cells.",
+        "B": "Wrong: groups stores int coordinates (row/col), not bool values.",
+        "C": "Wrong: the dimensions are [27 groups][9 cells per group][2 coordinates], not [9][9][2].",
+        "D": "Wrong: each group has 9 cells (not 2), each identified by a (row, col) pair."
+      }
+    },
+    {
+      "id": 3,
+      "type": "code-trace",
+      "question": "In `bool rule1(int (*g)[2])`, what do `g[i][0]` and `g[i][1]` represent?",
+      "code": "bool *cell = matrix[g[i][0]][g[i][1]];",
+      "options": {
+        "A": "The group index and the cell size.",
+        "B": "The row and column numbers of the ith cell in group g.",
+        "C": "The minimum and maximum digit values for cell i.",
+        "D": "The x and y canvas coordinates for display."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 19 Q1: g[i][0] is the row number and g[i][1] is the column number of the ith cell in group g. Together they index into matrix[row][col] to get that cell's candidate set.",
+        "A": "Wrong: group index is encoded in which group pointer g refers to — g[i][0] and [1] are row and column.",
+        "C": "Wrong: digit ranges are not stored in the groups array; they are implicit in the bool[9] array.",
+        "D": "Wrong: this is a logical index into the puzzle grid, not screen coordinates."
+      }
+    },
+    {
+      "id": 4,
+      "type": "concept",
+      "question": "In rule1, the variable `count` is initialized to 1 and incremented when a subset is found. Why start at 1, not 0?",
+      "code": "int count = 1;\nfor (int j = 0; j < 9; j++)\n    if (j != i && isSubset(matrix[g[j][0]][g[j][1]], cell))\n        count++;",
+      "options": {
+        "A": "To avoid a division-by-zero error when count is used as a denominator.",
+        "B": "Because count counts cell i itself (which is always a subset of itself) plus all other cells that are subsets of cell i.",
+        "C": "Because the loop starts at j=0 and the first iteration is skipped.",
+        "D": "It is an off-by-one bug — count should start at 0."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 19 Q2: count counts the number of cells in the group that are subsets of cell i. Cell i itself is always a subset of itself (trivially), so count starts at 1 to include it before the loop checks the other 8 cells.",
+        "A": "Wrong: count is compared with size(cell), not used as a denominator.",
+        "C": "Wrong: the loop skips j==i (via j != i), but that is precisely why count starts at 1 — to account for the self-count.",
+        "D": "Wrong: starting at 1 is deliberate and correct, not a bug."
+      }
+    },
+    {
+      "id": 5,
+      "type": "code-trace",
+      "question": "What does Line A in rule1 do?",
+      "code": "if (j != i && isSubset(matrix[g[j][0]][g[j][1]], cell))  // Line A\n    count++;",
+      "options": {
+        "A": "Checks if cell j is a superset of cell i, and increments count if so.",
+        "B": "Checks if cell j is a subset of cell i (and j ≠ i), then increments count.",
+        "C": "Removes elements from cell j that are in cell i.",
+        "D": "Checks if cell i is a subset of cell j, and increments count if so."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 19 Q3: Line A checks whether set j is a subset of set i (and j is not i itself). If it is, count is incremented, because that cell contributes to the 'k sets with k elements' condition.",
+        "A": "Wrong: isSubset(set1, set2) checks if set1 ⊆ set2 — here set1 is cell j and set2 is cell i.",
+        "C": "Wrong: difference_update is used for removal, not this line.",
+        "D": "Wrong: the argument order is isSubset(cell_j, cell_i) — cell j is being tested against cell i."
+      }
+    },
+    {
+      "id": 6,
+      "type": "concept",
+      "question": "What is the purpose of the condition `(!isSubset(cell2, cell) && !isDisjoint(cell2, cell))` in rule1?",
+      "code": "if (!isSubset(cell2, cell) && !isDisjoint(cell2, cell)){\n    difference_update(cell2, cell);\n    changed = 1;\n}",
+      "options": {
+        "A": "cell2 is completely inside cell (a strict subset).",
+        "B": "cell2 and cell share no elements at all (disjoint).",
+        "C": "cell2 shares at least one element with cell, AND cell2 has at least one element not in cell.",
+        "D": "cell2 is identical to cell."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Quiz 19 Q5: !isDisjoint means they share at least one element; !isSubset means cell2 is NOT fully contained in cell (has elements outside cell). So there is partial overlap — worth removing the shared part via difference_update.",
+        "A": "Wrong: if cell2 were a subset of cell, !isSubset(cell2,cell) would be false and the condition would not trigger.",
+        "B": "Wrong: if they were disjoint, !isDisjoint would be false and nothing would happen.",
+        "D": "Wrong: if cell2 == cell, then cell2 IS a subset of cell, so !isSubset would be false."
+      }
+    },
+    {
+      "id": 7,
+      "type": "terminology",
+      "question": "What does `difference_update(cell2, cell)` do?",
+      "code": "void difference_update(bool *set1, bool *set2){\n    for (int i = 0; i < 9; i++) if (set1[i] && set2[i]) set1[i] = 0;\n}",
+      "options": {
+        "A": "Removes all elements of set1 from set2.",
+        "B": "Removes all elements of set2 from set1 (set1 -= set2).",
+        "C": "Sets all elements in both sets to 0.",
+        "D": "Computes the union of set1 and set2."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture / Quiz 19 Q6: difference_update(set1, set2) removes all elements that are in set2 from set1. For any index i where both set1[i] and set2[i] are true, set1[i] is set to 0.",
+        "A": "Wrong: Cheng inversion — the parameters are swapped. set1 is modified, not set2.",
+        "C": "Wrong: only elements shared by both are cleared from set1 — set2 is not modified at all.",
+        "D": "Wrong: union would set elements to 1 (OR), not remove them (AND then clear)."
+      }
+    },
+    {
+      "id": 8,
+      "type": "code-trace",
+      "question": "What does `isSubset(set1, set2)` return when set1 = {1,3} and set2 = {1,2,3}?",
+      "code": "bool isSubset(bool *set1, bool *set2){\n    for (int i = 0; i < 9; i++) if (set1[i] && !set2[i]) return 0;\n    return 1;\n}",
+      "options": {
+        "A": "0 (false) — because set2 has elements not in set1.",
+        "B": "1 (true) — every element of set1 is also in set2.",
+        "C": "0 (false) — because set1 and set2 are different sizes.",
+        "D": "1 (true) — because set1 and set2 share at least one element."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: isSubset(set1,set2) returns true if every element in set1 is also in set2. {1,3} ⊆ {1,2,3}: 1∈set2 ✓, 3∈set2 ✓ → returns 1.",
+        "A": "Wrong: set2 having extra elements (2) does not violate the subset condition — only elements of set1 matter.",
+        "C": "Wrong: the function checks element containment, not array sizes.",
+        "D": "Wrong: that describes isDisjoint being false, not isSubset."
+      }
+    },
+    {
+      "id": 9,
+      "type": "concept",
+      "question": "What does Rule 1 of the Sudoku solver state?",
+      "code": null,
+      "options": {
+        "A": "If a cell has only one candidate, that candidate is the cell's final value.",
+        "B": "Within a group, if k sets contain only k elements total, those elements can be removed from all other sets in the group.",
+        "C": "If two cells have the same candidate set, all other candidates can be eliminated from the group.",
+        "D": "Within a group, each number must appear in exactly one cell."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: Rule 1 states: 'Within a group, if there are k sets that contain k elements only, then the items of these sets can be removed from all other sets.' When k=1, this is the simplest deduction.",
+        "A": "Wrong: that is the k=1 special case of Rule 1, not the general statement.",
+        "C": "Wrong: this would be a subset of the rule — Rule 1 requires the k sets to have exactly k total elements.",
+        "D": "Wrong: that is the fundamental Sudoku constraint, not Rule 1 specifically."
+      }
+    },
+    {
+      "id": 10,
+      "type": "concept",
+      "question": "What does Rule 2 of the Sudoku solver state?",
+      "code": "if (counts[j] == 1) // only one cell containing j",
+      "options": {
+        "A": "Within a group, if k sets contain exactly k elements, remove those elements from all other sets.",
+        "B": "Within a group, if a number appears in only one cell, that number is the sole candidate of that cell.",
+        "C": "If a cell has one candidate, remove it from all other cells in the group.",
+        "D": "Each group must contain exactly nine distinct numbers."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: Rule 2 states: 'Within a group, if a number occurs in only one cell, then it is the only item in that cell.' If counts[j]==1, the single cell containing j must be resolved to {j}.",
+        "A": "Wrong: that is Rule 1, not Rule 2.",
+        "C": "Wrong: that is also Rule 1 (k=1 case) — Rule 2 reasons from number uniqueness, not cell size.",
+        "D": "Wrong: this is a general Sudoku rule, not Rule 2 of the solver."
+      }
+    },
+    {
+      "id": 11,
+      "type": "code-trace",
+      "question": "What does `int size(bool *set)` return when the bool array has three true values?",
+      "code": "int size(bool *set){\n    int size = 0;\n    for (int i = 0; i < 9; i++) if (set[i]) size++;\n    return size;\n}",
+      "options": {
+        "A": "9 — the total length of the array.",
+        "B": "3 — the number of true (nonzero) elements in the array.",
+        "C": "The index of the last true element.",
+        "D": "The number of false elements in the array."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: size() counts how many candidates remain in the cell — it counts the number of true entries. Three true values → returns 3.",
+        "A": "Wrong: the loop counts only true entries, not the full array length of 9.",
+        "C": "Wrong: the function accumulates a count, not an index.",
+        "D": "Wrong: the function counts trues (set elements), not falses (non-elements)."
+      }
+    },
+    {
+      "id": 12,
+      "type": "concept",
+      "question": "Why does rule1 return a `bool changed` value?",
+      "code": "bool rule1(int (*g)[2]){\n    bool changed = 0;\n    ...\n    return changed;\n}",
+      "options": {
+        "A": "To indicate which cell was changed.",
+        "B": "To inform the caller whether at least one cell's candidate set was updated.",
+        "C": "To count how many changes were made in this pass.",
+        "D": "It is required for all functions that take pointer parameters."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 19 Q7: the return value of rule1 tells the caller (reduceGroups / reduce) whether any cell was updated. If no changes occurred, the reduce() loop can terminate.",
+        "A": "Wrong: it returns a bool (true/false), not the index of the changed cell.",
+        "C": "Wrong: it returns 1 (changed) or 0 (unchanged) — not a count of how many cells changed.",
+        "D": "Wrong: the return type is determined by algorithm design, not parameter types."
+      }
+    },
+    {
+      "id": 13,
+      "type": "code-trace",
+      "question": "What does `reduce()` do?",
+      "code": "void reduce(){\n    while (reduceGroups()){ showMatrix(); showMatrix2(); }\n}",
+      "options": {
+        "A": "Applies rules to all groups exactly once.",
+        "B": "Repeatedly applies rules to all 27 groups until no further changes occur.",
+        "C": "Applies only rule1 to all groups, ignoring rule2.",
+        "D": "Stops after the first group that reports a change."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Lecture: reduce() loops `while (reduceGroups())` — it keeps applying both rules to all 27 groups as long as any change is made. When a full pass produces no changes, the loop exits.",
+        "A": "Wrong: reduce() is a loop, not a single pass. A single pass is what reduceGroups() does.",
+        "C": "Wrong: reduceGroup() calls both rule1 and rule2.",
+        "D": "Wrong: reduceGroups() iterates over all 27 groups before returning."
+      }
+    },
+    {
+      "id": 14,
+      "type": "concept",
+      "question": "How many groups does a standard 9×9 Sudoku puzzle have, and what are their three types?",
+      "code": null,
+      "options": {
+        "A": "9 groups total: only the nine 3×3 squares.",
+        "B": "18 groups: 9 rows and 9 columns.",
+        "C": "27 groups: 9 rows, 9 columns, and 9 3×3 squares.",
+        "D": "81 groups: one per cell."
+      },
+      "correct": "C",
+      "explanation": {
+        "correct": "Lecture: '81 Sets form 27 Groups (row, column, square).' There are 9 row groups + 9 column groups + 9 square groups = 27 total. groups[0..8] are rows, groups[9..17] are columns, groups[18..26] are 3×3 squares.",
+        "A": "Wrong: squares alone are only 9 of the 27 groups.",
+        "B": "Wrong: rows and columns give 18 groups, but the 9 squares are also required.",
+        "D": "Wrong: cells are not themselves groups — a group contains 9 cells."
+      }
+    },
+    {
+      "id": 15,
+      "type": "concept",
+      "question": "Why is adding `count < 9` to the condition `if (count == size(cell))` described as making the program 'more efficient'?",
+      "code": "if (count == size(cell)){ // count < 9 may be added",
+      "options": {
+        "A": "Without it, count could overflow the integer range.",
+        "B": "If count == 9, all cells are subsets of cell, meaning the condition is trivially satisfied for every cell — but difference_update would have no useful work to do, so skipping it saves time.",
+        "C": "Adding count < 9 prevents rule1 from changing solved cells.",
+        "D": "It avoids an infinite loop when size(cell) returns 9."
+      },
+      "correct": "B",
+      "explanation": {
+        "correct": "Quiz 19 Q4: if count == 9, every cell in the group is a subset of cell — but then the inner loop's condition (!isSubset && !isDisjoint) will always be false for all cells, so no change happens. Adding count < 9 as an early exit skips this wasted work.",
+        "A": "Wrong: count is at most 9, well within int range.",
+        "C": "Wrong: the check is about efficiency, not about protecting solved cells.",
+        "D": "Wrong: the while loop in reduce() handles iteration; size(cell) returning 9 would just mean count < 9 filters it out."
+      }
+    }
+  ]
+}
